@@ -1,0 +1,163 @@
+{
+  "benchmark": "mix",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "rules": [
+    "T4@mix.c:16:5:loop",
+    "T3@mix.c:21:5:loop",
+    "T1@mix.c:33:5:loop",
+    "T4@mix.c:33:5:loop"
+  ],
+  "autotune_disables": [
+    "T1",
+    "T3"
+  ],
+  "median_ns": {
+    "no rollback (all on)": {
+      "mix.c:16:5:loop": 7450492.45,
+      "mix.c:21:5:loop": 49042769.9,
+      "mix.c:33:5:loop": 4974522.449999999
+    },
+    "whole-version rollback": {
+      "mix.c:16:5:loop": 6710378.9,
+      "mix.c:21:5:loop": 9975607.95,
+      "mix.c:33:5:loop": 10521645.7
+    },
+    "offline autotuning (1 global cfg)": {
+      "mix.c:16:5:loop": 1778754.5,
+      "mix.c:21:5:loop": 7370539.75,
+      "mix.c:33:5:loop": 4356740.25
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "mix.c:16:5:loop": 2159941.0999999996,
+      "mix.c:21:5:loop": 7521592.9,
+      "mix.c:33:5:loop": 3431241.05
+    }
+  },
+  "total_ns": {
+    "no rollback (all on)": 61467784.8,
+    "whole-version rollback": 27207632.549999997,
+    "offline autotuning (1 global cfg)": 13506034.5,
+    "SELECTIVE rollback (TPRR)": 13112775.05
+  },
+  "speedup_vs_whole_version_rollback": {
+    "no rollback (all on)": 0.44263239091056356,
+    "whole-version rollback": 1.0,
+    "offline autotuning (1 global cfg)": 2.014479716455633,
+    "SELECTIVE rollback (TPRR)": 2.074895088663936
+  },
+  "selective_vs_best_baseline": {
+    "baseline": "offline autotuning (1 global cfg)",
+    "speedup": 1.0299905587109115,
+    "ci95": [
+      0.9972725397830378,
+      1.0922846679535079
+    ]
+  },
+  "region_gain_vs_no_rollback": {
+    "mix.c:16:5:loop": 3.449396120107165,
+    "mix.c:21:5:loop": 6.520263799440674,
+    "mix.c:33:5:loop": 1.449773530192523
+  },
+  "provenance_check": {
+    "mix.c:16:5:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T3",
+        "T4"
+      ],
+      "rolled_back": [
+        "T4"
+      ],
+      "rollback_effective": {
+        "T4": true
+      },
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [
+          "T2"
+        ],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": [
+        "T4"
+      ]
+    },
+    "mix.c:21:5:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T4"
+      ],
+      "rolled_back": [
+        "T3"
+      ],
+      "rollback_effective": {
+        "T3": true
+      },
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [
+          "T2"
+        ],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    },
+    "mix.c:33:5:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T4",
+        "T5"
+      ],
+      "after": [
+        "T2",
+        "T3"
+      ],
+      "rolled_back": [
+        "T1",
+        "T4"
+      ],
+      "rollback_effective": {
+        "T1": true,
+        "T4": true
+      },
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [
+          "T5"
+        ],
+        "now_applies": [
+          "T3"
+        ]
+      },
+      "still_stamped_via_enclosing_loop": []
+    }
+  },
+  "binaries": {
+    "no rollback (all on)": "out2-unroll8/mix/off_nothing/prog",
+    "whole-version rollback": "out2-unroll8/mix/reference/prog",
+    "offline autotuning (1 global cfg)": "out2-unroll8/mix/off_T1-T3/prog",
+    "SELECTIVE rollback (TPRR)": "out2-unroll8/mix/selective/prog"
+  }
+}

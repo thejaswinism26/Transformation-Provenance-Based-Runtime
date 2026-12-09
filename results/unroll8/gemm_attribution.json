@@ -1,0 +1,171 @@
+{
+  "benchmark": "gemm",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "threshold_pct": 2.0,
+  "regions": {
+    "gemm.c:89:3:loop": {
+      "func": "kernel_gemm",
+      "origin_func": "kernel_gemm",
+      "nest_transforms": [
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "time_all_on_ns": 8280229.35,
+      "time_reference_ns": 5633676.8,
+      "leave_one_out": {
+        "T1": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T2": {
+          "harm_pct": -0.8800589563379712,
+          "ci95": [
+            -4.341584425755757,
+            4.192802278327228
+          ],
+          "t_without_ns": 8353100.25,
+          "harmful": false
+        },
+        "T3": {
+          "harm_pct": 33.09084910794167,
+          "ci95": [
+            30.184620429139553,
+            35.409971039249335
+          ],
+          "t_without_ns": 5540231.15,
+          "harmful": true
+        },
+        "T4": {
+          "harm_pct": 79.7901455471158,
+          "ci95": [
+            78.19900937517068,
+            83.85096197267879
+          ],
+          "t_without_ns": 1673422.2999999998,
+          "harmful": true
+        },
+        "T5": {
+          "harm_pct": 1.2076501238458963,
+          "ci95": [
+            -9.569370793523705,
+            5.202939303980073
+          ],
+          "t_without_ns": 8180233.15,
+          "harmful": false
+        }
+      },
+      "top3_suspects": [
+        "T4",
+        "T3",
+        "T5"
+      ],
+      "interactions": [
+        {
+          "pair": [
+            "T3",
+            "T4"
+          ],
+          "I_pct": 73.43660730106794,
+          "ci95": [
+            63.515207117510876,
+            126.13344532917554
+          ],
+          "interacts": true,
+          "gain_if_both_off_pct": 31.727185235694893,
+          "gain_ci95": [
+            -13.45334942202881,
+            49.53702791690074
+          ]
+        },
+        {
+          "pair": [
+            "T3",
+            "T5"
+          ],
+          "I_pct": -1.815883940972441,
+          "ci95": [
+            -17.6137337817989,
+            28.9119064835709
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": 31.572528795527216,
+          "gain_ci95": [
+            19.01843546837179,
+            49.422715600210765
+          ]
+        },
+        {
+          "pair": [
+            "T4",
+            "T5"
+          ],
+          "I_pct": -6.501528284794936,
+          "ci95": [
+            -20.85649053239933,
+            25.132388816748236
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": 79.18664248019715,
+          "gain_ci95": [
+            70.96944839569844,
+            84.78269744834684
+          ]
+        }
+      ],
+      "builds_for_region": 9,
+      "rollback": [
+        "T4"
+      ],
+      "expected_gain_pct": 79.7901455471158,
+      "rules": [
+        "T4@gemm.c:89:3:loop"
+      ],
+      "status": "REGRESSING"
+    }
+  },
+  "builds": {
+    "all": "out2-unroll8/gemm/off_nothing/prog",
+    "T1": "out2-unroll8/gemm/off_T1/prog",
+    "T2": "out2-unroll8/gemm/off_T2/prog",
+    "T3": "out2-unroll8/gemm/off_T3/prog",
+    "T4": "out2-unroll8/gemm/off_T4/prog",
+    "T5": "out2-unroll8/gemm/off_T5/prog",
+    "reference": "out2-unroll8/gemm/reference/prog",
+    "T3+T4": "out2-unroll8/gemm/off_T3-T4/prog",
+    "T3+T5": "out2-unroll8/gemm/off_T3-T5/prog",
+    "T4+T5": "out2-unroll8/gemm/off_T4-T5/prog"
+  },
+  "offline_autotune": {
+    "best_global_config_disables": [
+      "T4"
+    ],
+    "searched": [
+      "T1",
+      "T2",
+      "T3",
+      "T3+T4",
+      "T3+T5",
+      "T4",
+      "T4+T5",
+      "T5",
+      "all",
+      "reference"
+    ]
+  }
+}

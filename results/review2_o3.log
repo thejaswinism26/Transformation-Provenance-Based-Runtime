@@ -1,0 +1,692 @@
+== Stage 1: provenance compiler + provenance map (gemm) ==
+Provenance map for gemm [off_nothing]  (out2/gemm/off_nothing/prog, also in section .tprr)
+  @main                    in main                      0x12d0-0x2216        
+      T1(inline) -> T3(loop-vectorize) -> T4(loop-unroll) -> T2(licm)
+  gemm.c:90:5:loop         in None                                            [no longer exists]
+      T2(licm) -> T1(inline) -> T3(loop-vectorize,vf=4,interleave=4)
+  gemm.c:89:3:loop         in main from kernel_gemm     0x19b1-0x20b7         [probed]
+      T2(licm) -> T1(inline) -> T3(loop-vectorize) -> T4(loop-unroll)
+  gemm.c:92:5:loop         in main from kernel_gemm     0x1f25-0x208e        
+      T2(licm) -> T1(inline) -> T3(loop-vectorize) -> T4(loop-unroll)
+  gemm.c:93:8:loop         in main from kernel_gemm     0x1f25-0x2070        
+      T2(licm) -> T1(inline) -> T3(loop-vectorize,vf=4,interleave=4) -> T4(loop-unroll,factor=4)
+
+binary: out2/gemm/off_nothing/prog
+map   : out2/gemm/off_nothing/tprr_map.json
+
+== Stage 2: runtime monitor (gemm) ==
+== Runtime monitor: gemm ==
+Noise protocol: pinned_core=1; pin_tool=taskset; cpu_frequency=not exposed by this machine (VM/WSL): cannot fix, relying on medians; warmup_rounds_discarded=3; measured_rounds=10; statistic=median; env_size_variation=random TPRR_PAD of 0-4095 bytes per run; order=shuffled round-robin over variants
+   2 variants x (3 warm-up + 10 measured) runs done        
+
+region                      all-on us  reference us   cv%  status   (time in region per run)
+gemm.c:89:3:loop              1,580.2       6,356.3  29.4  ok
+
+Counters (software fallback: no hardware PMU (No such file or directory)):
+   gemm.c:89:3:loop         task_clock_ns=2,356,406, page_faults=0, context_switches=0
+Sampling: 48 samples
+   gemm.c:93:8:loop              68.8%
+   @main                         12.5%
+   gemm.c:41:5:loop              10.4%
+   gemm.c:44:5:loop               6.2%
+   gemm.c:89:3:loop               2.1%
+
+Queued for attribution: none
+Wrote out2/gemm/monitor.json
+
+== Stage 3: attribution engine: mix ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 0 stored results from 0 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 2 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 4 of 5 single-pass variants: T1, T2, T3, T4   (decided without a test: T5 by provenance)
+   5 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 5 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T3}, \{T1,T4}, \{T2,T4}, \{T3,T4}
+Measuring 10 variants (all-on and singles re-measured with the pairs) ...
+   10 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION mix.c:16:5:loop   (in main, from region_axpy)
+==========================================================================
+Provenance (whole nest): T1 T3 T4   [never touched: T2 T5]
+Monitor : all-on 1,447.7 us | reference (tracked passes off) 7,795.7 us | 5.38x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +2.0%  95% CI [-22.1, +22.5]
+   T2 licm               +0.0%  identical code without it -> pooled (cannot affect this region)
+   T3 loop-vectorize   -441.6%  95% CI [-674.3, -335.8]
+   T4 loop-unroll        -7.1%  95% CI [-55.8, +15.2]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T1, T4, T3
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T3   -73.1%  CI [-287.7, +191.6]  independent   (both off: -332.9%)
+   T1 x T4    +3.7%  CI [-55.8, +44.7]  independent   (both off: +10.7%)
+   T3 x T4   -98.5%  CI [-298.5, +232.5]  independent   (both off: -325.3%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 7, the rest decided by provenance or knowledge
+
+==========================================================================
+REGION mix.c:21:5:loop   (in main, from region_guard)
+==========================================================================
+Provenance (whole nest): T1 T3 T4   [never touched: T2 T5]
+Monitor : all-on 55,624.3 us | reference (tracked passes off) 11,676.3 us | 0.21x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             -0.4%  95% CI [-3.1, +1.7]
+   T2 licm               +0.0%  identical code without it -> pooled (cannot affect this region)
+   T3 loop-vectorize    +81.7%  95% CI [+79.8, +82.7]  <- HARMFUL
+   T4 loop-unroll        -0.2%  95% CI [-1.8, +0.9]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T3, T4, T1
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T3    -0.8%  CI [-13.7, +5.8]  independent   (both off: +81.9%)
+   T1 x T4    +2.3%  CI [-11.6, +8.6]  independent   (both off: -4.0%)
+   T3 x T4    +2.0%  CI [-5.7, +8.4]  independent   (both off: +79.6%)
+Causal diagnosis:
+   cause      : T3 (loop-vectorize) hurts ON ITS OWN  (+82% with T1 on, +82% with it off)
+STATUS  : REGRESSING
+DECISION: roll back ['T3']   expected gain +82.2%   rules: T3@mix.c:21:5:loop
+Builds used for this region: 9 (vs 32 for 2^5); measured 7, the rest decided by provenance or knowledge
+
+==========================================================================
+REGION mix.c:33:5:loop   (in main, from region_stencil)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 2,128.5 us | reference (tracked passes off) 11,790.4 us | 5.54x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline            -12.9%  95% CI [-37.5, +2.7]
+   T2 licm              -10.4%  95% CI [-58.6, +0.7]
+   T3 loop-vectorize   -436.0%  95% CI [-464.0, -409.6]
+   T4 loop-unroll       -22.8%  95% CI [-51.8, -10.1]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T2, T1, T4
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2   +11.4%  CI [-60.1, +44.6]  independent   (both off: -25.0%)
+   T1 x T4   +20.5%  CI [-56.9, +52.3]  independent   (both off: -16.1%)
+   T2 x T4   -24.5%  CI [-84.4, +19.6]  independent   (both off: -1.2%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 8, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 11 measured): disable ['T3']
+Confidence-aware testing: measured 4/5 single-pass variants and 5/5 pairs; decided without a test: 1 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  13 runs saved (~0.8 s of region time)
+Wrote out2/mix/attribution.json; knowledge base updated (19 results)
+
+== Stage 4: selective rollback vs baselines: mix ==
+Selective rollback decisions (from attribution):
+   mix.c:16:5:loop        roll back nothing      OK
+   mix.c:21:5:loop        roll back T3           REGRESSING   (cause: single)
+   mix.c:33:5:loop        roll back nothing      OK
+Minimal-change recovery: 1 candidate change(s); achievable gain 45,715.9 us = 77.2% of the time in monitored loops
+   KEEP  T3@mix.c:21:5:loop                 recovers 45,715.9 us (100.0% of the achievable gain)
+   -> 1 change(s) on 1 loop(s) recover 100.0% of the achievable gain   (whole-version rollback turns off 5 passes everywhere; autotuning turns off 1 pass(es) everywhere)
+
+Rules passed to the plugin: T3@mix.c:21:5:loop
+
+Correctness gate: 4/4 variants produce output identical to the reference on 2 test input(s)
+Provenance after selective rollback (whole loop nest):
+   mix.c:16:5:loop        before T1 T3 T4     after T1 T3 T4     nothing rolled back
+   mix.c:21:5:loop        before T1 T3 T4     after T1 T4        T3 no longer acts on the nest; other passes still enabled
+   mix.c:33:5:loop        before T1 T2 T3 T4  after T1 T2 T3 T4  nothing rolled back
+Rule application reported by the plugin:
+   T3@mix.c:21:5:loop           llvm.loop.vectorize.enable=false on the loop nest  {'loops': 1}
+
+Measuring 4 distinct strategies ...
+   4 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  mix.c:16:5      mix.c:21:5      mix.c:33:5       total  speedup
+---------------------------------------------------------------------------------------------------------
+no rollback (all on)                         1,416.1        55,917.5         2,080.9    59,414.5    0.53x
+whole-version rollback                       8,015.6        11,625.7        12,011.6    31,653.0    1.00x
+offline autotuning (1 global cfg)            9,218.7        10,458.8        11,914.6    31,592.1    1.00x
+SELECTIVE rollback (TPRR)                    1,755.9        11,335.8         2,428.0    15,519.7    2.04x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+Real gain of each applied rollback (stored in the knowledge base):
+   T3@mix.c:21:5:loop                   +79.7%  CI [+76.3, +82.2]  confirmed
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 2.04x  (95% CI 1.80-2.49)
+Wrote out2/mix/rollback_report.json
+
+== Stage 3: attribution engine: regions ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 20 stored results from 1 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 2 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 3 of 5 single-pass variants: T1, T2, T3   (decided without a test: T4 by provenance; T5 by provenance)
+   4 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 3 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T3}, \{T2,T3}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION guarded.c:5:5:loop   (in guarded, from guarded)
+==========================================================================
+Provenance (whole nest): T3 T4   [never touched: T1 T2 T5]
+Monitor : all-on 28,525.5 us | reference (tracked passes off) 13,056.2 us | 0.46x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.0%  identical code without it -> pooled (cannot affect this region)
+   T2 licm               +0.0%  identical code without it -> pooled (cannot affect this region)
+   T3 loop-vectorize    +62.6%  95% CI [+54.3, +66.8]  <- HARMFUL
+   T4 loop-unroll        +0.0%  identical code without it -> pooled (cannot affect this region)
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T3
+Causal diagnosis:
+   cause      : T3 (loop-vectorize) hurts ON ITS OWN
+STATUS  : REGRESSING
+DECISION: roll back ['T3']   expected gain +60.2%   rules: T3@guarded.c:5:5:loop
+Builds used for this region: 6 (vs 32 for 2^5); measured 2, the rest decided by provenance or knowledge
+
+==========================================================================
+REGION kernel.c:6:5:loop   (in kernel, from kernel)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 1,777.4 us | reference (tracked passes off) 36,362.5 us | 20.46x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline          -1411.2%  95% CI [-1918.2, -690.1]
+   T2 licm              -12.3%  95% CI [-51.7, +44.4]
+   T3 loop-vectorize   -354.0%  95% CI [-676.6, -140.9]
+   T4 loop-unroll        +0.0%  identical code without it -> pooled (cannot affect this region)
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T2, T3, T1
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2  +773.8%  CI [+506.5, +1204.4]  INTERACT   (both off: -2169.2%)
+   T1 x T3  -428.3%  CI [-816.5, -157.4]  INTERACT   (both off: -1497.3%)
+   T2 x T3  -126.0%  CI [-409.1, +135.7]  independent   (both off: -408.9%)
+Causal diagnosis:
+   enabling   : T1 (inline) -> T3, T4   (without T1, these no longer apply to this loop: provenance)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 7, the rest decided by provenance or knowledge
+
+==========================================================================
+REGION stencil.c:3:5:loop   (in stencil, from stencil)
+==========================================================================
+Provenance (whole nest): T2 T3 T4   [never touched: T1 T5]
+Monitor : all-on 2,539.0 us | reference (tracked passes off) 11,802.4 us | 4.65x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.0%  identical code without it -> pooled (cannot affect this region)
+   T2 licm               -0.5%  95% CI [-44.4, +28.5]
+   T3 loop-vectorize   -370.9%  95% CI [-499.6, -238.6]
+   T4 loop-unroll        +0.0%  identical code without it -> pooled (cannot affect this region)
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T2, T3
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T2 x T3   +34.2%  CI [-171.5, +87.8]  independent   (both off: -409.6%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 7 (vs 32 for 2^5); measured 4, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 8 measured): disable ['T3']
+Confidence-aware testing: measured 3/5 single-pass variants and 3/3 pairs; decided without a test: 2 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  26 runs saved (~0.8 s of region time)
+Wrote out2/regions/attribution.json; knowledge base updated (30 results)
+
+== Stage 4: selective rollback vs baselines: regions ==
+Selective rollback decisions (from attribution):
+   guarded.c:5:5:loop     roll back T3           REGRESSING   (cause: single)
+   kernel.c:6:5:loop      roll back nothing      OK
+   stencil.c:3:5:loop     roll back nothing      OK
+Minimal-change recovery: 1 candidate change(s); achievable gain 17,168.5 us = 52.3% of the time in monitored loops
+   KEEP  T3@guarded.c:5:5:loop              recovers 17,168.5 us (100.0% of the achievable gain)
+   -> 1 change(s) on 1 loop(s) recover 100.0% of the achievable gain   (whole-version rollback turns off 5 passes everywhere; autotuning turns off 1 pass(es) everywhere)
+
+Rules passed to the plugin: T3@guarded.c:5:5:loop
+
+Correctness gate: 4/4 variants produce output identical to the reference on 2 test input(s)
+Provenance after selective rollback (whole loop nest):
+   guarded.c:5:5:loop     before T3 T4        after T4           T3 no longer acts on the nest; other passes still enabled
+   kernel.c:6:5:loop      before T1 T2 T3 T4  after T1 T2 T3 T4  nothing rolled back
+   stencil.c:3:5:loop     before T2 T3 T4     after T2 T3 T4     nothing rolled back
+Rule application reported by the plugin:
+   T3@guarded.c:5:5:loop        llvm.loop.vectorize.enable=false on the loop nest  {'loops': 1}
+
+Measuring 4 distinct strategies ...
+   4 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  guarded.c:5:5       kernel.c:6:5      stencil.c:3:5       total  speedup
+------------------------------------------------------------------------------------------------------------------
+no rollback (all on)                           28,230.4            1,573.2            2,333.2    32,136.8    1.86x
+whole-version rollback                         11,529.3           36,166.4           11,946.9    59,642.6    1.00x
+offline autotuning (1 global cfg)              10,170.6            7,728.9           11,678.9    29,578.4    2.02x
+SELECTIVE rollback (TPRR)                      11,843.8            1,493.9            2,361.6    15,699.3    3.80x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+Real gain of each applied rollback (stored in the knowledge base):
+   T3@guarded.c:5:5:loop                +58.0%  CI [+49.4, +61.7]  confirmed
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 1.88x  (95% CI 1.64-2.39)
+Wrote out2/regions/rollback_report.json
+
+== Stage 3: attribution engine: gemm ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 31 stored results from 1 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 1 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 4 of 5 single-pass variants: T1, T2, T3, T4   (decided without a test: T5 by provenance)
+   5 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 3 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T4}, \{T2,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION gemm.c:89:3:loop   (in main, from kernel_gemm)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 2,131.2 us | reference (tracked passes off) 6,695.7 us | 3.14x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +2.6%  95% CI [-13.3, +9.1]
+   T2 licm               -5.7%  95% CI [-23.8, +5.2]
+   T3 loop-vectorize   -243.7%  95% CI [-304.7, -207.3]
+   T4 loop-unroll        +1.5%  95% CI [-12.9, +10.1]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T1, T4, T2
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +1.9%  CI [-2.8, +5.3]  independent   (both off: -10.3%)
+   T1 x T4    -2.3%  CI [-8.2, +2.9]  independent   (both off: -0.1%)
+   T2 x T4    +2.9%  CI [-3.7, +8.4]  independent   (both off: -14.8%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 8, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 9 measured): disable ['T1']
+Confidence-aware testing: measured 4/5 single-pass variants and 3/3 pairs; decided without a test: 1 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  13 runs saved (~0.0 s of region time)
+Wrote out2/gemm/attribution.json; knowledge base updated (38 results)
+
+== Stage 4: selective rollback vs baselines: gemm ==
+Selective rollback decisions (from attribution):
+   gemm.c:89:3:loop       roll back nothing      OK
+Rules passed to the plugin: (none)
+
+Correctness gate: 4/4 variants produce output identical to the reference on 1 test input(s)
+Provenance after selective rollback (whole loop nest):
+   gemm.c:89:3:loop       before T1 T2 T3 T4  after T1 T2 T3 T4  nothing rolled back
+Rule application reported by the plugin:
+
+Measuring 3 distinct strategies ...   (SELECTIVE rollback (TPRR): same binary as no rollback (all on), measured once)
+   3 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  gemm.c:89:3       total  speedup
+--------------------------------------------------------------------------
+no rollback (all on)                          2,350.4     2,350.4    4.11x
+whole-version rollback                        9,658.0     9,658.0    1.00x
+offline autotuning (1 global cfg)             2,329.4     2,329.4    4.15x
+SELECTIVE rollback (TPRR)                     2,350.4     2,350.4    4.11x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 0.99x  (95% CI 0.68-1.13)
+Wrote out2/gemm/rollback_report.json
+
+== Stage 3: attribution engine: 2mm ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 38 stored results from 1 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 1 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 3 of 5 single-pass variants: T1, T2, T4   (decided without a test: T3 by provenance; T5 by provenance)
+   4 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 3 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T4}, \{T2,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION 2mm.c:89:3:loop   (in main, from kernel_2mm)
+==========================================================================
+Provenance (whole nest): T1 T2 T4   [never touched: T3 T5]
+Monitor : all-on 8,794.7 us | reference (tracked passes off) 9,189.0 us | 1.04x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             -0.2%  95% CI [-9.8, +5.9]
+   T2 licm               +0.1%  95% CI [-4.8, +7.3]
+   T3 loop-vectorize     +0.0%  identical code without it -> pooled (cannot affect this region)
+   T4 loop-unroll        -4.3%  95% CI [-19.5, +3.6]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T2, T1, T4
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +2.5%  CI [-8.3, +14.3]  independent   (both off: +0.0%)
+   T1 x T4    +7.6%  CI [-12.2, +17.3]  independent   (both off: -3.3%)
+   T2 x T4    +2.8%  CI [-14.0, +17.2]  independent   (both off: -0.2%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 7, the rest decided by provenance or knowledge
+
+==========================================================================
+REGION 2mm.c:96:3:loop   (in main, from kernel_2mm)
+==========================================================================
+Provenance (whole nest): T1 T2 T4   [never touched: T3 T5]
+Monitor : all-on 8,882.4 us | reference (tracked passes off) 8,795.9 us | 0.99x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             -9.9%  95% CI [-34.7, -0.4]
+   T2 licm               +0.1%  95% CI [-10.8, +4.6]
+   T3 loop-vectorize     +0.0%  identical code without it -> pooled (cannot affect this region)
+   T4 loop-unroll        +0.6%  95% CI [-16.5, +5.3]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T4, T2, T1
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +3.9%  CI [-8.2, +14.4]  independent   (both off: +5.4%)
+   T1 x T4    +6.6%  CI [-9.9, +21.2]  independent   (both off: +3.4%)
+   T2 x T4    +1.1%  CI [-12.7, +11.0]  independent   (both off: +8.8%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 7, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 8 measured): disable nothing
+Confidence-aware testing: measured 3/5 single-pass variants and 3/3 pairs; decided without a test: 2 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  26 runs saved (~0.5 s of region time)
+Wrote out2/2mm/attribution.json; knowledge base updated (50 results)
+
+== Stage 4: selective rollback vs baselines: 2mm ==
+Selective rollback decisions (from attribution):
+   2mm.c:89:3:loop        roll back nothing      OK
+   2mm.c:96:3:loop        roll back nothing      OK
+Rules passed to the plugin: (none)
+
+Correctness gate: 4/4 variants produce output identical to the reference on 1 test input(s)
+Provenance after selective rollback (whole loop nest):
+   2mm.c:89:3:loop        before T1 T2 T4     after T1 T2 T4     nothing rolled back
+   2mm.c:96:3:loop        before T1 T2 T4     after T1 T2 T4     nothing rolled back
+Rule application reported by the plugin:
+
+Measuring 2 distinct strategies ...   (offline autotuning (1 global cfg), SELECTIVE rollback (TPRR): same binary as no rollback (all on), measured once)
+   2 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  2mm.c:89:3      2mm.c:96:3       total  speedup
+-----------------------------------------------------------------------------------------
+no rollback (all on)                         9,265.1         9,394.6    18,659.7    1.03x
+whole-version rollback                       9,782.2         9,505.9    19,288.1    1.00x
+offline autotuning (1 global cfg)            9,265.1         9,394.6    18,659.7    1.03x
+SELECTIVE rollback (TPRR)                    9,265.1         9,394.6    18,659.7    1.03x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (no rollback (all on)): 1.00x  (95% CI 0.97-1.03)
+Wrote out2/2mm/rollback_report.json
+
+== Stage 3: attribution engine: syr2k ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 50 stored results from 1 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 1 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 4 of 5 single-pass variants: T1, T2, T3, T4   (decided without a test: T5 by provenance)
+   5 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 3 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T4}, \{T2,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION syr2k.c:88:3:loop   (in main, from kernel_syr2k)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 5,533.3 us | reference (tracked passes off) 7,326.8 us | 1.32x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             -4.8%  95% CI [-38.4, +12.7]
+   T2 licm               -8.9%  95% CI [-44.4, +9.8]
+   T3 loop-vectorize    -18.7%  95% CI [-25.3, +0.5]
+   T4 loop-unroll        -2.7%  95% CI [-20.4, +16.4]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T4, T1, T2
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    -0.6%  CI [-23.1, +20.9]  independent   (both off: -4.3%)
+   T1 x T4    -3.2%  CI [-19.5, +8.6]  independent   (both off: +1.8%)
+   T2 x T4    +4.6%  CI [-19.9, +17.7]  independent   (both off: -9.5%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 8, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 9 measured): disable ['T1', 'T4']
+Confidence-aware testing: measured 4/5 single-pass variants and 3/3 pairs; decided without a test: 1 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  13 runs saved (~0.1 s of region time)
+Wrote out2/syr2k/attribution.json; knowledge base updated (57 results)
+
+== Stage 4: selective rollback vs baselines: syr2k ==
+Selective rollback decisions (from attribution):
+   syr2k.c:88:3:loop      roll back nothing      OK
+Rules passed to the plugin: (none)
+
+Correctness gate: 4/4 variants produce output identical to the reference on 1 test input(s)
+Provenance after selective rollback (whole loop nest):
+   syr2k.c:88:3:loop      before T1 T2 T3 T4  after T1 T2 T3 T4  nothing rolled back
+Rule application reported by the plugin:
+
+Measuring 3 distinct strategies ...   (SELECTIVE rollback (TPRR): same binary as no rollback (all on), measured once)
+   3 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  syr2k.c:88:3       total  speedup
+---------------------------------------------------------------------------
+no rollback (all on)                           5,500.3     5,500.3    1.30x
+whole-version rollback                         7,163.4     7,163.4    1.00x
+offline autotuning (1 global cfg)              5,359.6     5,359.6    1.34x
+SELECTIVE rollback (TPRR)                      5,500.3     5,500.3    1.30x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 0.97x  (95% CI 0.91-1.06)
+Wrote out2/syr2k/rollback_report.json
+
+== Stage 3: attribution engine: atax ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 57 stored results from 1 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 1 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 4 of 5 single-pass variants: T1, T2, T3, T4   (decided without a test: T5 by provenance)
+   5 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 3 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T4}, \{T2,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION atax.c:76:3:loop   (in main, from kernel_atax)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 244.8 us | reference (tracked passes off) 389.5 us | 1.59x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +2.2%  95% CI [-2.7, +11.7]
+   T2 licm               +1.9%  95% CI [-6.3, +11.2]
+   T3 loop-vectorize    -24.6%  95% CI [-38.5, -12.3]
+   T4 loop-unroll        +2.5%  95% CI [-3.6, +12.2]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T4, T1, T2
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +4.3%  CI [-11.7, +15.6]  independent   (both off: -1.9%)
+   T1 x T4    +8.0%  CI [-8.1, +17.2]  independent   (both off: -5.6%)
+   T2 x T4    +3.3%  CI [-13.7, +15.0]  independent   (both off: +1.9%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 8, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 9 measured): disable ['T4']
+Confidence-aware testing: measured 4/5 single-pass variants and 3/3 pairs; decided without a test: 1 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  13 runs saved (~0.0 s of region time)
+Wrote out2/atax/attribution.json; knowledge base updated (64 results)
+
+== Stage 4: selective rollback vs baselines: atax ==
+Selective rollback decisions (from attribution):
+   atax.c:76:3:loop       roll back nothing      OK
+Rules passed to the plugin: (none)
+
+Correctness gate: 4/4 variants produce output identical to the reference on 1 test input(s)
+Provenance after selective rollback (whole loop nest):
+   atax.c:76:3:loop       before T1 T2 T3 T4  after T1 T2 T3 T4  nothing rolled back
+Rule application reported by the plugin:
+
+Measuring 3 distinct strategies ...   (SELECTIVE rollback (TPRR): same binary as no rollback (all on), measured once)
+   3 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  atax.c:76:3       total  speedup
+--------------------------------------------------------------------------
+no rollback (all on)                            294.7       294.7    1.46x
+whole-version rollback                          428.9       428.9    1.00x
+offline autotuning (1 global cfg)               285.8       285.8    1.50x
+SELECTIVE rollback (TPRR)                       294.7       294.7    1.46x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 0.97x  (95% CI 0.87-1.11)
+Wrote out2/atax/rollback_report.json
+
+== Stage 3: attribution engine: jacobi-2d ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 64 stored results from 1 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 1 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 4 of 5 single-pass variants: T1, T2, T3, T4   (decided without a test: T5 by provenance)
+   5 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 3 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T4}, \{T2,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION jacobi-2d.c:73:3:loop   (in main, from kernel_jacobi_2d)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 5,518.8 us | reference (tracked passes off) 12,715.3 us | 2.30x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             -4.8%  95% CI [-24.7, +18.2]
+   T2 licm               +6.0%  95% CI [-21.1, +21.9]
+   T3 loop-vectorize   -158.4%  95% CI [-251.4, -96.0]
+   T4 loop-unroll        +5.8%  95% CI [-34.0, +21.5]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T2, T4, T1
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +2.3%  CI [-12.4, +14.0]  independent   (both off: +1.2%)
+   T1 x T4    +2.1%  CI [-14.0, +21.3]  independent   (both off: -0.6%)
+   T2 x T4    +8.1%  CI [-4.4, +30.7]  independent   (both off: -2.5%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 8, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 9 measured): disable ['T2']
+Confidence-aware testing: measured 4/5 single-pass variants and 3/3 pairs; decided without a test: 1 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  13 runs saved (~0.1 s of region time)
+Wrote out2/jacobi-2d/attribution.json; knowledge base updated (71 results)
+
+== Stage 4: selective rollback vs baselines: jacobi-2d ==
+Selective rollback decisions (from attribution):
+   jacobi-2d.c:73:3:loop  roll back nothing      OK
+Rules passed to the plugin: (none)
+
+Correctness gate: 4/4 variants produce output identical to the reference on 1 test input(s)
+Provenance after selective rollback (whole loop nest):
+   jacobi-2d.c:73:3:loop  before T1 T2 T3 T4  after T1 T2 T3 T4  nothing rolled back
+Rule application reported by the plugin:
+
+Measuring 3 distinct strategies ...   (SELECTIVE rollback (TPRR): same binary as no rollback (all on), measured once)
+   3 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  jacobi-2d.c:73:3       total  speedup
+-------------------------------------------------------------------------------
+no rollback (all on)                               5,075.7     5,075.7    2.35x
+whole-version rollback                            11,949.9    11,949.9    1.00x
+offline autotuning (1 global cfg)                  5,048.4     5,048.4    2.37x
+SELECTIVE rollback (TPRR)                          5,075.7     5,075.7    2.35x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 0.99x  (95% CI 0.92-1.05)
+Wrote out2/jacobi-2d/rollback_report.json
+
+== Stage 3: attribution engine: seidel-2d ==
+Target: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors) | knowledge base: on, 71 stored results from 1 CPU(s)
+Building all-on, 5 leave-one-out variants and the reference ...
+Correctness gate: 7/7 variants produce output identical to the reference on 1 test input(s)
+Monitor: measuring all-on and reference ...
+   2 variants x (3 warm-up + 10 measured) runs done        
+Phase 1: measuring 3 of 5 single-pass variants: T1, T2, T4   (decided without a test: T3 by provenance; T5 by provenance)
+   4 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: 3 pair variants among the top-3 suspects: \{T1,T2}, \{T1,T4}, \{T2,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION seidel-2d.c:68:3:loop   (in main, from kernel_seidel_2d)
+==========================================================================
+Provenance (whole nest): T1 T2 T4   [never touched: T3 T5]
+Monitor : all-on 152,676.7 us | reference (tracked passes off) 152,022.3 us | 1.00x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.8%  95% CI [-4.1, +2.1]
+   T2 licm               +0.7%  95% CI [-2.5, +3.1]
+   T3 loop-vectorize     +0.0%  identical code without it -> pooled (cannot affect this region)
+   T4 loop-unroll        -0.8%  95% CI [-6.7, +2.8]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T1, T2, T4
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +1.6%  CI [-5.5, +5.4]  independent   (both off: -1.4%)
+   T1 x T4    -1.9%  CI [-8.4, +4.0]  independent   (both off: -0.5%)
+   T2 x T4    -2.7%  CI [-6.5, +3.3]  independent   (both off: +0.2%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5); measured 7, the rest decided by provenance or knowledge
+
+Offline autotuning baseline (best ONE global config among the 8 measured): disable ['T1']
+Confidence-aware testing: measured 3/5 single-pass variants and 3/3 pairs; decided without a test: 2 by provenance, 0 by the knowledge base, 0 rejected by the correctness gate  ->  26 runs saved (~4.0 s of region time)
+Wrote out2/seidel-2d/attribution.json; knowledge base updated (77 results)
+
+== Stage 4: selective rollback vs baselines: seidel-2d ==
+Selective rollback decisions (from attribution):
+   seidel-2d.c:68:3:loop  roll back nothing      OK
+Rules passed to the plugin: (none)
+
+Correctness gate: 4/4 variants produce output identical to the reference on 1 test input(s)
+Provenance after selective rollback (whole loop nest):
+   seidel-2d.c:68:3:loop  before T1 T2 T4     after T1 T2 T4     nothing rolled back
+Rule application reported by the plugin:
+
+Measuring 3 distinct strategies ...   (SELECTIVE rollback (TPRR): same binary as no rollback (all on), measured once)
+   3 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  seidel-2d.c:68:3       total  speedup
+-------------------------------------------------------------------------------
+no rollback (all on)                             151,240.6   151,240.6    1.02x
+whole-version rollback                           153,899.2   153,899.2    1.00x
+offline autotuning (1 global cfg)                150,852.0   150,852.0    1.02x
+SELECTIVE rollback (TPRR)                        151,240.6   151,240.6    1.02x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 1.00x  (95% CI 0.94-1.04)
+Wrote out2/seidel-2d/rollback_report.json
+
+== Stage 5: hot-swap prototype ==
+No attribution for the swap demo yet; running it (5 runs) ...
+Flagged region swap.c:17:5:loop in region_guard(): roll back ['T3'] (attribution expected +66%)
+Step 1: rebuilding only that function as a shared object ...
+   out2/swap/hotswap/region_guard.so   provenance of swap.c:17:5:loop in the .so: T4   (rolled back: T3)
+Step 2: running the program; swap requested after phase 6 (SIGUSR1 + dlopen) ...
+
+phase    ns/call  code running
+    0      10899  original
+    1      10923  original
+    2      10761  original
+    3      10915  original
+    4      11234  original
+    5      10982  original   <- swap requested
+    6       2205  rolled-back .so
+    7       2002  rolled-back .so
+    8       1921  rolled-back .so
+    9       1909  rolled-back .so
+   10       1883  rolled-back .so
+   11       1868  rolled-back .so
+   12       2048  rolled-back .so
+   13       1895  rolled-back .so
+   14       1869  rolled-back .so
+   15       1869  rolled-back .so
+   16       1896  rolled-back .so
+   17       1897  rolled-back .so
+   18       1897  rolled-back .so
+   19       1921  rolled-back .so
+
+Median before swap 10,919 ns/call, after 1,897 ns/call -> 5.76x, without restarting the program
+   [tprr-swap] region_guard -> /home/claude/TPRR/out2/swap/hotswap/region_guard.so
+Not yet automated: undo-if-slower decision loop and decision log (Review 3).
+Wrote out2/swap/hotswap_report.json
+
+== Stage 6: correctness gate self-test ==
+Correctness self-test (feature 6)
+   Candidate configurations for mix.c:21:5:loop (region_guard) in 'mix':
+   (the unsafe one simulates a buggy optimization: 24 fdiv instructions in the loop replaced by their numerator)
+
+   configuration                                  time in loop   output check (2 inputs)
+   UNSAFE 'optimization' (divisions removed)        1,709.3 us   REJECTED - output differs from reference [input 1: DIFFERS (guard, stencil)]
+   TPRR rollback (T3 off on this loop)              9,644.9 us   output identical on 2 input(s)
+   all passes on                                   55,991.4 us   output identical on 2 input(s)
+
+   Fastest overall : UNSAFE 'optimization' (divisions removed)
+   -> REJECTED by the correctness gate (it even matches on input 0, the timing input; only input 1 exposes it)
+   Chosen          : TPRR rollback (T3 off on this loop)  (fastest configuration whose output is identical)
+   Self-test PASSED
+   Wrote out2/mix/correctness_selftest.json
+
+== Summary ==
+| Kernel | Timed loops | Flagged | Harmful pass (cause) | Changes | Gain after rollback | Selective vs best baseline | Output check |
+|---|---|---|---|---|---|---|---|
+| 2mm | 2 | 0 | none (loop-unroll +0.6%, n.s.) | 0 | no rollback | 1.00x vs no rollback | identical |
+| atax | 1 | 0 | none (loop-unroll +2.5%, n.s.) | 0 | no rollback | 0.97x vs offline autotuning | identical |
+| gemm | 1 | 0 | none (inline +2.6%, n.s.) | 0 | no rollback | 0.99x vs offline autotuning | identical |
+| jacobi-2d | 1 | 0 | none (licm +6.0%, n.s.) | 0 | no rollback | 0.99x vs offline autotuning | identical |
+| mix | 3 | 1 | loop-vectorize (on its own) | 1 | +393% (program +283%) | 2.04x vs offline autotuning | identical |
+| regions | 3 | 1 | loop-vectorize (on its own) | 1 | +138% (program +105%) | 1.88x vs offline autotuning | identical |
+| seidel-2d | 1 | 0 | none (inline +0.8%, n.s.) | 0 | no rollback | 1.00x vs offline autotuning | identical |
+| syr2k | 1 | 0 | none | 0 | no rollback | 0.97x vs offline autotuning | identical |
+
+Wrote out2/summary.md
+
+== Knowledge base (regression memory, reused on the next run and on other CPUs) ==
+Knowledge base: knowledge/tprr_kb.json  (78 results, 1 CPU(s))
+   Intel(R) Xeon(R) Processor @ 2.10GHz         (x86_64, 512-bit):   78 results,   7 regressions found,   0 failed configs  <- this machine
+This machine: Intel(R) Xeon(R) Processor @ 2.10GHz (x86_64, 512-bit vectors)

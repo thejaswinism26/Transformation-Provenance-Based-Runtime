@@ -1,0 +1,765 @@
+{
+  "benchmark": "gemm",
+  "variant": "off_nothing",
+  "binary": "out2/gemm/off_nothing/prog",
+  "module": "gemm.c",
+  "transforms": [
+    {
+      "id": "T1",
+      "llvm_passes": [
+        "InlinerPass"
+      ],
+      "pass": "inline"
+    },
+    {
+      "id": "T2",
+      "llvm_passes": [
+        "LICMPass",
+        "LNICMPass"
+      ],
+      "pass": "licm"
+    },
+    {
+      "id": "T3",
+      "llvm_passes": [
+        "LoopVectorizePass"
+      ],
+      "pass": "loop-vectorize"
+    },
+    {
+      "id": "T4",
+      "llvm_passes": [
+        "LoopUnrollPass",
+        "LoopFullUnrollPass"
+      ],
+      "pass": "loop-unroll"
+    },
+    {
+      "id": "T5",
+      "llvm_passes": [
+        "SLPVectorizerPass"
+      ],
+      "pass": "slp-vectorize"
+    }
+  ],
+  "disabled": [],
+  "rollback_rules": [],
+  "regions": [
+    {
+      "region": "@main",
+      "kind": "function",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "probed": false,
+      "final_hash": "53DB084046FF65BF",
+      "instr_final": 28,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101
+        },
+        {
+          "id": "T4",
+          "pass": "loop-unroll",
+          "order": 103
+        },
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 113
+        }
+      ],
+      "addr": [
+        "0x12d0",
+        "0x2216"
+      ],
+      "ranges": [
+        [
+          "0x12d0",
+          "0x2216"
+        ]
+      ],
+      "code_bytes": 3910,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:90:5:loop",
+      "kind": "loop",
+      "present": false,
+      "func": null,
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 27
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4,
+          "interleave": 4
+        }
+      ],
+      "events": [
+        {
+          "event": "removed",
+          "id": "T4",
+          "order": 103,
+          "pass": "loop-unroll"
+        }
+      ],
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "region": "gemm.c:37:3:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "init_array",
+      "file": "gemm.c",
+      "line": 37,
+      "end_line": 39,
+      "depth": 1,
+      "parent": "@main",
+      "probed": false,
+      "final_hash": "AD982EF04DC3D633",
+      "instr_final": 7,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 2
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4
+        }
+      ],
+      "addr": [
+        "0x1390",
+        "0x1570"
+      ],
+      "ranges": [
+        [
+          "0x1390",
+          "0x1570"
+        ]
+      ],
+      "code_bytes": 480,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:38:5:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "init_array",
+      "file": "gemm.c",
+      "line": 38,
+      "end_line": 39,
+      "depth": 2,
+      "parent": "gemm.c:37:3:loop",
+      "probed": false,
+      "final_hash": "8756E1CB4D1E7A6D",
+      "instr_final": 54,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 2
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4,
+          "interleave": 1
+        },
+        {
+          "id": "T4",
+          "pass": "loop-unroll",
+          "order": 103,
+          "factor": 5
+        }
+      ],
+      "addr": [
+        "0x1390",
+        "0x150b"
+      ],
+      "ranges": [
+        [
+          "0x1390",
+          "0x150b"
+        ]
+      ],
+      "code_bytes": 379,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:40:3:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "init_array",
+      "file": "gemm.c",
+      "line": 40,
+      "end_line": 42,
+      "depth": 1,
+      "parent": "@main",
+      "probed": false,
+      "final_hash": "F91D02D89FF4B172",
+      "instr_final": 7,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 6
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4
+        }
+      ],
+      "addr": [
+        "0x1570",
+        "0x1790"
+      ],
+      "ranges": [
+        [
+          "0x1570",
+          "0x1790"
+        ]
+      ],
+      "code_bytes": 544,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:41:5:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "init_array",
+      "file": "gemm.c",
+      "line": 41,
+      "end_line": 42,
+      "depth": 2,
+      "parent": "gemm.c:40:3:loop",
+      "probed": false,
+      "final_hash": "51849E0AF4123711",
+      "instr_final": 50,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 6
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4,
+          "interleave": 1
+        },
+        {
+          "id": "T4",
+          "pass": "loop-unroll",
+          "order": 103,
+          "factor": 5
+        }
+      ],
+      "addr": [
+        "0x1570",
+        "0x1721"
+      ],
+      "ranges": [
+        [
+          "0x1570",
+          "0x1721"
+        ]
+      ],
+      "code_bytes": 433,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:43:3:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "init_array",
+      "file": "gemm.c",
+      "line": 43,
+      "end_line": 45,
+      "depth": 1,
+      "parent": "@main",
+      "probed": false,
+      "final_hash": "A8FAFF410381BE8E",
+      "instr_final": 7,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 10
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4
+        }
+      ],
+      "addr": [
+        "0x1790",
+        "0x1968"
+      ],
+      "ranges": [
+        [
+          "0x1790",
+          "0x1968"
+        ]
+      ],
+      "code_bytes": 472,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:44:5:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "init_array",
+      "file": "gemm.c",
+      "line": 44,
+      "end_line": 45,
+      "depth": 2,
+      "parent": "gemm.c:43:3:loop",
+      "probed": false,
+      "final_hash": "9D2AC383D9C48D93",
+      "instr_final": 50,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 10
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4,
+          "interleave": 1
+        },
+        {
+          "id": "T4",
+          "pass": "loop-unroll",
+          "order": 103,
+          "factor": 5
+        }
+      ],
+      "addr": [
+        "0x1790",
+        "0x1924"
+      ],
+      "ranges": [
+        [
+          "0x1790",
+          "0x1924"
+        ]
+      ],
+      "code_bytes": 404,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:59:3:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "print_array",
+      "file": "gemm.c",
+      "line": 59,
+      "end_line": 63,
+      "depth": 1,
+      "parent": "@main",
+      "probed": false,
+      "final_hash": "B065577E19F0D992",
+      "instr_final": 6,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 44,
+          "times": 2
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        }
+      ],
+      "addr": [
+        "0x2166",
+        "0x21e0"
+      ],
+      "ranges": [
+        [
+          "0x2166",
+          "0x21ab"
+        ],
+        [
+          "0x21b3",
+          "0x21e0"
+        ]
+      ],
+      "code_bytes": 114,
+      "nest_transforms": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "region": "gemm.c:60:5:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "print_array",
+      "file": "gemm.c",
+      "line": 60,
+      "end_line": 63,
+      "depth": 2,
+      "parent": "gemm.c:59:3:loop",
+      "probed": false,
+      "final_hash": "A0B96B91C425D048",
+      "instr_final": 16,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 44,
+          "times": 2
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        }
+      ],
+      "addr": [
+        "0x2166",
+        "0x21ab"
+      ],
+      "ranges": [
+        [
+          "0x2166",
+          "0x21ab"
+        ]
+      ],
+      "code_bytes": 69,
+      "nest_transforms": [
+        "T1",
+        "T2"
+      ]
+    },
+    {
+      "region": "gemm.c:89:3:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "kernel_gemm",
+      "file": "gemm.c",
+      "line": 89,
+      "end_line": 96,
+      "depth": 1,
+      "parent": "@main",
+      "probed": true,
+      "final_hash": "837DA649D1EB66C1",
+      "instr_final": 274,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 27,
+          "times": 4
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101
+        },
+        {
+          "id": "T4",
+          "pass": "loop-unroll",
+          "order": 103
+        }
+      ],
+      "addr": [
+        "0x19b1",
+        "0x20b7"
+      ],
+      "ranges": [
+        [
+          "0x19b1",
+          "0x1e97"
+        ],
+        [
+          "0x1f25",
+          "0x20b7"
+        ]
+      ],
+      "code_bytes": 1656,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:92:5:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "kernel_gemm",
+      "file": "gemm.c",
+      "line": 92,
+      "end_line": 95,
+      "depth": 2,
+      "parent": "gemm.c:89:3:loop",
+      "probed": false,
+      "final_hash": "D8C7903664E984ED",
+      "instr_final": 16,
+      "loop_copies": 1,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 29,
+          "times": 4
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101
+        },
+        {
+          "id": "T4",
+          "pass": "loop-unroll",
+          "order": 103
+        }
+      ],
+      "addr": [
+        "0x1f25",
+        "0x208e"
+      ],
+      "ranges": [
+        [
+          "0x1f25",
+          "0x208e"
+        ]
+      ],
+      "code_bytes": 361,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    },
+    {
+      "region": "gemm.c:93:8:loop",
+      "kind": "loop",
+      "present": true,
+      "funcs": [
+        "main"
+      ],
+      "origin_func": "kernel_gemm",
+      "file": "gemm.c",
+      "line": 93,
+      "end_line": 94,
+      "depth": 3,
+      "parent": "gemm.c:92:5:loop",
+      "probed": false,
+      "final_hash": "F7D325A8849A8F9A",
+      "instr_final": 100,
+      "loop_copies": 2,
+      "func": "main",
+      "transforms": [
+        {
+          "id": "T2",
+          "pass": "licm",
+          "order": 29,
+          "times": 2
+        },
+        {
+          "id": "T1",
+          "pass": "inline",
+          "order": 52
+        },
+        {
+          "id": "T3",
+          "pass": "loop-vectorize",
+          "order": 101,
+          "vf": 4,
+          "interleave": 4
+        },
+        {
+          "id": "T4",
+          "pass": "loop-unroll",
+          "order": 103,
+          "factor": 4
+        }
+      ],
+      "addr": [
+        "0x1f25",
+        "0x2070"
+      ],
+      "ranges": [
+        [
+          "0x1f25",
+          "0x2070"
+        ]
+      ],
+      "code_bytes": 331,
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    }
+  ]
+}

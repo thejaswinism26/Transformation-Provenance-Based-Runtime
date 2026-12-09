@@ -1,0 +1,66 @@
+{
+  "benchmark": "gemm",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "counters_status": "software fallback: no hardware PMU (No such file or directory)",
+  "regions": {
+    "gemm.c:89:3:loop": {
+      "all_on_ns": 1580203.4,
+      "reference_ns": 6356333.2,
+      "cv": 0.29404788784588737,
+      "ratio_ci95": [
+        0.2420169211210953,
+        0.29677298948537406
+      ],
+      "status": "ok",
+      "counters": {
+        "task_clock_ns": 2356406,
+        "page_faults": 0,
+        "context_switches": 0
+      },
+      "samples_all_on": [
+        1568564.3,
+        3338379.6,
+        1495618.9,
+        1559506.6,
+        1539332.3,
+        1551989.3,
+        1591842.5,
+        1641088.0,
+        2146855.1,
+        1826864.6
+      ],
+      "samples_reference": [
+        6266451.0,
+        6314214.5,
+        6341953.9,
+        9298881.4,
+        6221333.4,
+        6393060.6,
+        6323055.7,
+        6370712.5,
+        6443798.9,
+        6546333.3
+      ]
+    }
+  },
+  "sampling": {
+    "total_samples": 48,
+    "share": {
+      "gemm.c:93:8:loop": 0.6875,
+      "@main": 0.125,
+      "gemm.c:41:5:loop": 0.10416666666666667,
+      "gemm.c:44:5:loop": 0.0625,
+      "gemm.c:89:3:loop": 0.020833333333333332
+    }
+  },
+  "queue": []
+}

@@ -1,0 +1,117 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TPRR: quick run (~1 min)",
+      "type": "shell",
+      "command": "bash run_review2.sh quick",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'bash run_review2.sh quick'"
+      },
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "TPRR: full run, plain -O3 (~10 min)",
+      "type": "shell",
+      "command": "bash run_review2.sh full",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'bash run_review2.sh full'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: full run, Review 1 unroll x8 profile (~20 min)",
+      "type": "shell",
+      "command": "bash run_review2.sh full unroll8",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'bash run_review2.sh full unroll8'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: show provenance map (gemm)",
+      "type": "shell",
+      "command": "python3 tprr_build.py gemm",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'python3 tprr_build.py gemm'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: runtime monitor (gemm)",
+      "type": "shell",
+      "command": "python3 tprr_monitor.py gemm",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'python3 tprr_monitor.py gemm'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: attribution + selective rollback (mix)",
+      "type": "shell",
+      "command": "python3 tprr_attribution.py mix && python3 tprr_selective.py mix",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'python3 tprr_attribution.py mix && python3 tprr_selective.py mix'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: hot-swap demo",
+      "type": "shell",
+      "command": "python3 tprr_hotswap.py",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'python3 tprr_hotswap.py'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: results table",
+      "type": "shell",
+      "command": "python3 tprr_selective.py --summary",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'python3 tprr_selective.py --summary'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: correctness gate self-test",
+      "type": "shell",
+      "command": "python3 tprr_correctness.py --selftest",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'python3 tprr_correctness.py --selftest'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: knowledge base (what is remembered)",
+      "type": "shell",
+      "command": "python3 tprr_kb.py show",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'python3 tprr_kb.py show'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: Review 1 prototype (run_all.sh)",
+      "type": "shell",
+      "command": "bash run_all.sh",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'bash run_all.sh'"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TPRR: clean outputs before sharing",
+      "type": "shell",
+      "command": "rm -rf out out2 out2-unroll8 build",
+      "osx": {
+        "command": "docker build -q -t tprr .devcontainer > /dev/null && docker run --rm -v \"${workspaceFolder}\":/workspaces/TPRR -w /workspaces/TPRR tprr bash -c 'rm -rf out out2 out2-unroll8 build'"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

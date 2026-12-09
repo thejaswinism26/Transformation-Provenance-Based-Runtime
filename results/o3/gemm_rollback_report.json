@@ -1,0 +1,118 @@
+{
+  "benchmark": "gemm",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "rules": [],
+  "autotune_disables": [
+    "T1"
+  ],
+  "median_ns": {
+    "no rollback (all on)": {
+      "gemm.c:89:3:loop": 2350392.95
+    },
+    "whole-version rollback": {
+      "gemm.c:89:3:loop": 9658048.55
+    },
+    "offline autotuning (1 global cfg)": {
+      "gemm.c:89:3:loop": 2329386.25
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "gemm.c:89:3:loop": 2350392.95
+    }
+  },
+  "total_ns": {
+    "no rollback (all on)": 2350392.95,
+    "whole-version rollback": 9658048.55,
+    "offline autotuning (1 global cfg)": 2329386.25,
+    "SELECTIVE rollback (TPRR)": 2350392.95
+  },
+  "speedup_vs_whole_version_rollback": {
+    "no rollback (all on)": 4.109120796163041,
+    "whole-version rollback": 1.0,
+    "offline autotuning (1 global cfg)": 4.1461773675361915,
+    "SELECTIVE rollback (TPRR)": 4.109120796163041
+  },
+  "selective_vs_best_baseline": {
+    "baseline": "offline autotuning (1 global cfg)",
+    "speedup": 0.9910624731919826,
+    "ci95": [
+      0.6777024666754543,
+      1.1341395749712118
+    ]
+  },
+  "region_gain_vs_no_rollback": {
+    "gemm.c:89:3:loop": 1.0
+  },
+  "minimal_change": {
+    "changes": 0,
+    "loops": 0,
+    "candidates": 0,
+    "recovered_fraction": 1.0,
+    "skipped": []
+  },
+  "realized_gain": {},
+  "correctness": {
+    "no rollback (all on)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "whole-version rollback": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "offline autotuning (1 global cfg)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    }
+  },
+  "provenance_check": {
+    "gemm.c:89:3:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    }
+  },
+  "binaries": {
+    "no rollback (all on)": "out2/gemm/off_nothing/prog",
+    "whole-version rollback": "out2/gemm/reference/prog",
+    "offline autotuning (1 global cfg)": "out2/gemm/off_T1/prog",
+    "SELECTIVE rollback (TPRR)": "out2/gemm/off_nothing/prog"
+  }
+}

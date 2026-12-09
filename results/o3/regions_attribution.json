@@ -1,0 +1,509 @@
+{
+  "benchmark": "regions",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "threshold_pct": 2.0,
+  "target": {
+    "machine": "x86_64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "vector_bits": 512,
+    "id": "dee8afe088"
+  },
+  "profile": "o3",
+  "regions": {
+    "guarded.c:5:5:loop": {
+      "func": "guarded",
+      "origin_func": "guarded",
+      "nest_transforms": [
+        "T3",
+        "T4"
+      ],
+      "time_all_on_ns": 28525502.6,
+      "time_reference_ns": 13056248.6,
+      "leave_one_out": {
+        "T1": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T2": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T3": {
+          "harm_pct": 62.57361859769651,
+          "ci95": [
+            54.25384100619055,
+            66.8121776742115
+          ],
+          "t_without_ns": 10676063.399999999,
+          "harmful": true,
+          "source": "measured"
+        },
+        "T4": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T5": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        }
+      },
+      "top3_suspects": [
+        "T3"
+      ],
+      "interactions": [],
+      "pair_gain": {},
+      "builds_for_region": 6,
+      "measured_for_region": 2,
+      "enables": {},
+      "diagnosis": {
+        "kind": "single",
+        "cause": [
+          "T3"
+        ],
+        "lines": [
+          "cause      : T3 (loop-vectorize) hurts ON ITS OWN"
+        ],
+        "conditional": {}
+      },
+      "rollback": [
+        "T3"
+      ],
+      "expected_gain_pct": 60.186491991791904,
+      "rules": [
+        "T3@guarded.c:5:5:loop"
+      ],
+      "status": "REGRESSING"
+    },
+    "kernel.c:6:5:loop": {
+      "func": "kernel",
+      "origin_func": "kernel",
+      "nest_transforms": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "time_all_on_ns": 1777426.3,
+      "time_reference_ns": 36362502.45,
+      "leave_one_out": {
+        "T1": {
+          "harm_pct": -1411.15016414464,
+          "ci95": [
+            -1918.1772641024995,
+            -690.0718362997969
+          ],
+          "t_without_ns": 26859580.450000003,
+          "harmful": false,
+          "source": "measured"
+        },
+        "T2": {
+          "harm_pct": -12.29433816749533,
+          "ci95": [
+            -51.69813301181735,
+            44.4347743753253
+          ],
+          "t_without_ns": 1995949.1,
+          "harmful": false,
+          "source": "measured"
+        },
+        "T3": {
+          "harm_pct": -353.9972262141052,
+          "ci95": [
+            -676.5538029495079,
+            -140.89420411692444
+          ],
+          "t_without_ns": 8069466.1,
+          "harmful": false,
+          "source": "measured"
+        },
+        "T4": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T5": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        }
+      },
+      "top3_suspects": [
+        "T2",
+        "T3",
+        "T1"
+      ],
+      "interactions": [
+        {
+          "pair": [
+            "T1",
+            "T2"
+          ],
+          "I_pct": 773.802156888906,
+          "ci95": [
+            506.46730526937233,
+            1204.435244991781
+          ],
+          "interacts": true,
+          "gain_if_both_off_pct": -2169.2112298781294,
+          "gain_ci95": [
+            -2594.990588323693,
+            -1339.0375595009343
+          ]
+        },
+        {
+          "pair": [
+            "T1",
+            "T3"
+          ],
+          "I_pct": -428.2729374748655,
+          "ci95": [
+            -816.4892536447734,
+            -157.35294219704926
+          ],
+          "interacts": true,
+          "gain_if_both_off_pct": -1497.3253489104843,
+          "gain_ci95": [
+            -1631.143798769221,
+            -861.9256308455587
+          ]
+        },
+        {
+          "pair": [
+            "T2",
+            "T3"
+          ],
+          "I_pct": -126.03666131758418,
+          "ci95": [
+            -409.0898914795188,
+            135.65524762797315
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": -408.92146170340357,
+          "gain_ci95": [
+            -598.9917969750298,
+            -219.480739261483
+          ]
+        }
+      ],
+      "pair_gain": {
+        "T1+T2": {
+          "gain_pct": -2169.2112298781294,
+          "ci95": [
+            -2594.990588323693,
+            -1339.0375595009343
+          ],
+          "source": "measured"
+        },
+        "T1+T3": {
+          "gain_pct": -1497.3253489104843,
+          "ci95": [
+            -1631.143798769221,
+            -861.9256308455587
+          ],
+          "source": "measured"
+        },
+        "T2+T3": {
+          "gain_pct": -408.92146170340357,
+          "ci95": [
+            -598.9917969750298,
+            -219.480739261483
+          ],
+          "source": "measured"
+        }
+      },
+      "builds_for_region": 9,
+      "measured_for_region": 7,
+      "enables": {
+        "T1": [
+          "T3",
+          "T4"
+        ]
+      },
+      "diagnosis": {
+        "kind": "none",
+        "cause": [],
+        "lines": [
+          "enabling   : T1 (inline) -> T3, T4   (without T1, these no longer apply to this loop: provenance)"
+        ]
+      },
+      "rollback": [],
+      "expected_gain_pct": 0.0,
+      "rules": [],
+      "status": "OK"
+    },
+    "stencil.c:3:5:loop": {
+      "func": "stencil",
+      "origin_func": "stencil",
+      "nest_transforms": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "time_all_on_ns": 2539041.65,
+      "time_reference_ns": 11802386.8,
+      "leave_one_out": {
+        "T1": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T2": {
+          "harm_pct": -0.5181502241209899,
+          "ci95": [
+            -44.41208535127358,
+            28.541541719662405
+          ],
+          "t_without_ns": 2552197.7,
+          "harmful": false,
+          "source": "measured"
+        },
+        "T3": {
+          "harm_pct": -370.86595251401246,
+          "ci95": [
+            -499.5727211865784,
+            -238.59342157147836
+          ],
+          "t_without_ns": 11955482.649999999,
+          "harmful": false,
+          "source": "measured"
+        },
+        "T4": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T5": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "source": "provenance",
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        }
+      },
+      "top3_suspects": [
+        "T2",
+        "T3"
+      ],
+      "interactions": [
+        {
+          "pair": [
+            "T2",
+            "T3"
+          ],
+          "I_pct": 34.18269372435432,
+          "ci95": [
+            -171.54224182939734,
+            87.83301022605082
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": -409.56303108466113,
+          "gain_ci95": [
+            -472.1089605345213,
+            -284.957950017286
+          ]
+        }
+      ],
+      "pair_gain": {
+        "T2+T3": {
+          "gain_pct": -409.56303108466113,
+          "ci95": [
+            -472.1089605345213,
+            -284.957950017286
+          ],
+          "source": "measured"
+        }
+      },
+      "builds_for_region": 7,
+      "measured_for_region": 4,
+      "enables": {},
+      "diagnosis": {
+        "kind": "none",
+        "cause": [],
+        "lines": []
+      },
+      "rollback": [],
+      "expected_gain_pct": 0.0,
+      "rules": [],
+      "status": "OK"
+    }
+  },
+  "builds": {
+    "all": "out2/regions/off_nothing/prog",
+    "T1": "out2/regions/off_T1/prog",
+    "T2": "out2/regions/off_T2/prog",
+    "T3": "out2/regions/off_T3/prog",
+    "T4": "out2/regions/off_T4/prog",
+    "T5": "out2/regions/off_T5/prog",
+    "reference": "out2/regions/reference/prog",
+    "T1+T2": "out2/regions/off_T1-T2/prog",
+    "T1+T3": "out2/regions/off_T1-T3/prog",
+    "T2+T3": "out2/regions/off_T2-T3/prog"
+  },
+  "correctness": {
+    "all": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T1": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T2": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T3": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T4": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T5": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "reference": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T1+T2": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T1+T3": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "T2+T3": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    }
+  },
+  "test_plan": {
+    "single": {
+      "T1": "test",
+      "T2": "test",
+      "T3": "test",
+      "T4": "provenance (no monitored loop changes without it)",
+      "T5": "provenance (no monitored loop changes without it)"
+    },
+    "pairs": {
+      "T1+T2": "test",
+      "T1+T3": "test",
+      "T2+T3": "test"
+    }
+  },
+  "offline_autotune": {
+    "best_global_config_disables": [
+      "T3"
+    ],
+    "searched": [
+      "T1",
+      "T1+T2",
+      "T1+T3",
+      "T2",
+      "T2+T3",
+      "T3",
+      "all",
+      "reference"
+    ]
+  },
+  "testing": {
+    "measured_single": 3,
+    "knowledge_single": 0,
+    "provenance_single": 2,
+    "measured_pairs": 3,
+    "knowledge_pairs": 0,
+    "variants_not_measured": 2,
+    "runs_saved": 26,
+    "approx_seconds_saved": 0.8372101959
+  }
+}

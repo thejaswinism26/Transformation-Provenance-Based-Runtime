@@ -1,0 +1,184 @@
+{
+  "benchmark": "regions",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "rules": [
+    "T3@guarded.c:5:5:loop"
+  ],
+  "autotune_disables": [
+    "T3"
+  ],
+  "median_ns": {
+    "no rollback (all on)": {
+      "guarded.c:5:5:loop": 28230363.6,
+      "kernel.c:6:5:loop": 1573207.7999999998,
+      "stencil.c:3:5:loop": 2333214.75
+    },
+    "whole-version rollback": {
+      "guarded.c:5:5:loop": 11529311.05,
+      "kernel.c:6:5:loop": 36166405.650000006,
+      "stencil.c:3:5:loop": 11946880.0
+    },
+    "offline autotuning (1 global cfg)": {
+      "guarded.c:5:5:loop": 10170594.9,
+      "kernel.c:6:5:loop": 7728934.4,
+      "stencil.c:3:5:loop": 11678912.649999999
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "guarded.c:5:5:loop": 11843831.0,
+      "kernel.c:6:5:loop": 1493946.0,
+      "stencil.c:3:5:loop": 2361559.35
+    }
+  },
+  "total_ns": {
+    "no rollback (all on)": 32136786.150000002,
+    "whole-version rollback": 59642596.7,
+    "offline autotuning (1 global cfg)": 29578441.95,
+    "SELECTIVE rollback (TPRR)": 15699336.35
+  },
+  "speedup_vs_whole_version_rollback": {
+    "no rollback (all on)": 1.8558979862396725,
+    "whole-version rollback": 1.0,
+    "offline autotuning (1 global cfg)": 2.0164211759639357,
+    "SELECTIVE rollback (TPRR)": 3.7990520981480853
+  },
+  "selective_vs_best_baseline": {
+    "baseline": "offline autotuning (1 global cfg)",
+    "speedup": 1.8840568346699573,
+    "ci95": [
+      1.6403924445124214,
+      2.3930855418503745
+    ]
+  },
+  "region_gain_vs_no_rollback": {
+    "guarded.c:5:5:loop": 2.3835500185708494,
+    "kernel.c:6:5:loop": 1.053055331317196,
+    "stencil.c:3:5:loop": 0.9879975068168412
+  },
+  "minimal_change": {
+    "changes": 1,
+    "loops": 1,
+    "candidates": 1,
+    "recovered_fraction": 1.0,
+    "skipped": []
+  },
+  "realized_gain": {
+    "guarded.c:5:5:loop": {
+      "gain_pct": 58.04577238955576,
+      "ci95": [
+        49.4005096359288,
+        61.73968149745157
+      ],
+      "verdict": "confirmed"
+    }
+  },
+  "correctness": {
+    "no rollback (all on)": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "whole-version rollback": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "offline autotuning (1 global cfg)": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      }
+    }
+  },
+  "provenance_check": {
+    "guarded.c:5:5:loop": {
+      "before": [
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T4"
+      ],
+      "rolled_back": [
+        "T3"
+      ],
+      "rollback_effective": {
+        "T3": true
+      },
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    },
+    "kernel.c:6:5:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    },
+    "stencil.c:3:5:loop": {
+      "before": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    }
+  },
+  "binaries": {
+    "no rollback (all on)": "out2/regions/off_nothing/prog",
+    "whole-version rollback": "out2/regions/reference/prog",
+    "offline autotuning (1 global cfg)": "out2/regions/off_T3/prog",
+    "SELECTIVE rollback (TPRR)": "out2/regions/selective/prog"
+  }
+}

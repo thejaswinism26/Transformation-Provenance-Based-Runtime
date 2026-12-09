@@ -1,0 +1,55 @@
+{
+  "region": "mix.c:21:5:loop",
+  "times_ns": {
+    "all passes on": 55991385.7,
+    "TPRR rollback (T3 off on this loop)": 9644879.2,
+    "UNSAFE 'optimization' (divisions removed)": 1709322.0
+  },
+  "verdicts": {
+    "all passes on": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      },
+      "differs": {}
+    },
+    "TPRR rollback (T3 off on this loop)": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      },
+      "differs": {}
+    },
+    "UNSAFE 'optimization' (divisions removed)": {
+      "ok": false,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "DIFFERS"
+      },
+      "differs": {
+        "input 1": [
+          "guard",
+          "stencil"
+        ]
+      }
+    },
+    "reference": {
+      "ok": true,
+      "inputs": {
+        "input 0": "identical",
+        "input 1": "identical"
+      },
+      "differs": {}
+    }
+  },
+  "fastest": "UNSAFE 'optimization' (divisions removed)",
+  "chosen": "TPRR rollback (T3 off on this loop)",
+  "injected_fault": {
+    "fdiv_removed": 24,
+    "region": "mix.c:21:5:loop",
+    "what": "every fdiv replaced by its numerator"
+  },
+  "passed": true
+}

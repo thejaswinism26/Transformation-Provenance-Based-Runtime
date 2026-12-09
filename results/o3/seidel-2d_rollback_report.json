@@ -1,0 +1,116 @@
+{
+  "benchmark": "seidel-2d",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "rules": [],
+  "autotune_disables": [
+    "T1"
+  ],
+  "median_ns": {
+    "no rollback (all on)": {
+      "seidel-2d.c:68:3:loop": 151240640.4
+    },
+    "whole-version rollback": {
+      "seidel-2d.c:68:3:loop": 153899157.7
+    },
+    "offline autotuning (1 global cfg)": {
+      "seidel-2d.c:68:3:loop": 150852006.3
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "seidel-2d.c:68:3:loop": 151240640.4
+    }
+  },
+  "total_ns": {
+    "no rollback (all on)": 151240640.4,
+    "whole-version rollback": 153899157.7,
+    "offline autotuning (1 global cfg)": 150852006.3,
+    "SELECTIVE rollback (TPRR)": 151240640.4
+  },
+  "speedup_vs_whole_version_rollback": {
+    "no rollback (all on)": 1.0175780616438066,
+    "whole-version rollback": 1.0,
+    "offline autotuning (1 global cfg)": 1.0201996080445896,
+    "SELECTIVE rollback (TPRR)": 1.0175780616438066
+  },
+  "selective_vs_best_baseline": {
+    "baseline": "offline autotuning (1 global cfg)",
+    "speedup": 0.9974303593334957,
+    "ci95": [
+      0.9362873120634477,
+      1.0435582526013518
+    ]
+  },
+  "region_gain_vs_no_rollback": {
+    "seidel-2d.c:68:3:loop": 1.0
+  },
+  "minimal_change": {
+    "changes": 0,
+    "loops": 0,
+    "candidates": 0,
+    "recovered_fraction": 1.0,
+    "skipped": []
+  },
+  "realized_gain": {},
+  "correctness": {
+    "no rollback (all on)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "whole-version rollback": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "offline autotuning (1 global cfg)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    }
+  },
+  "provenance_check": {
+    "seidel-2d.c:68:3:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    }
+  },
+  "binaries": {
+    "no rollback (all on)": "out2/seidel-2d/off_nothing/prog",
+    "whole-version rollback": "out2/seidel-2d/reference/prog",
+    "offline autotuning (1 global cfg)": "out2/seidel-2d/off_T1/prog",
+    "SELECTIVE rollback (TPRR)": "out2/seidel-2d/off_nothing/prog"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "benchmark": "2mm",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "rules": [],
+  "autotune_disables": [],
+  "median_ns": {
+    "no rollback (all on)": {
+      "2mm.c:89:3:loop": 9265141.8,
+      "2mm.c:96:3:loop": 9394590.399999999
+    },
+    "whole-version rollback": {
+      "2mm.c:89:3:loop": 9782214.75,
+      "2mm.c:96:3:loop": 9505850.350000001
+    },
+    "offline autotuning (1 global cfg)": {
+      "2mm.c:89:3:loop": 9265141.8,
+      "2mm.c:96:3:loop": 9394590.399999999
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "2mm.c:89:3:loop": 9265141.8,
+      "2mm.c:96:3:loop": 9394590.399999999
+    }
+  },
+  "total_ns": {
+    "no rollback (all on)": 18659732.2,
+    "whole-version rollback": 19288065.1,
+    "offline autotuning (1 global cfg)": 18659732.2,
+    "SELECTIVE rollback (TPRR)": 18659732.2
+  },
+  "speedup_vs_whole_version_rollback": {
+    "no rollback (all on)": 1.0336732003045574,
+    "whole-version rollback": 1.0,
+    "offline autotuning (1 global cfg)": 1.0336732003045574,
+    "SELECTIVE rollback (TPRR)": 1.0336732003045574
+  },
+  "selective_vs_best_baseline": {
+    "baseline": "no rollback (all on)",
+    "speedup": 1.0,
+    "ci95": [
+      0.9663051153579904,
+      1.0330103084677755
+    ]
+  },
+  "region_gain_vs_no_rollback": {
+    "2mm.c:89:3:loop": 1.0,
+    "2mm.c:96:3:loop": 1.0
+  },
+  "minimal_change": {
+    "changes": 0,
+    "loops": 0,
+    "candidates": 0,
+    "recovered_fraction": 1.0,
+    "skipped": []
+  },
+  "realized_gain": {},
+  "correctness": {
+    "no rollback (all on)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "whole-version rollback": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "offline autotuning (1 global cfg)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    }
+  },
+  "provenance_check": {
+    "2mm.c:89:3:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    },
+    "2mm.c:96:3:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T2",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    }
+  },
+  "binaries": {
+    "no rollback (all on)": "out2/2mm/off_nothing/prog",
+    "whole-version rollback": "out2/2mm/reference/prog",
+    "offline autotuning (1 global cfg)": "out2/2mm/off_nothing/prog",
+    "SELECTIVE rollback (TPRR)": "out2/2mm/off_nothing/prog"
+  }
+}

@@ -1,0 +1,16 @@
+# from the Review 1 repo
+out/
+manual/
+__pycache__/
+*.o
+*.s
+*.pyc
+regions/*.ll
+kernel.ll
+ablate_output.txt
+# added for Review 2
+out2/
+out2-*/
+build/
+knowledge/*.tmp
+.DS_Store

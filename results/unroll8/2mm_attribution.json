@@ -1,0 +1,298 @@
+{
+  "benchmark": "2mm",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "threshold_pct": 2.0,
+  "regions": {
+    "2mm.c:89:3:loop": {
+      "func": "kernel_2mm",
+      "origin_func": "kernel_2mm",
+      "nest_transforms": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "time_all_on_ns": 4666338.3,
+      "time_reference_ns": 7922774.35,
+      "leave_one_out": {
+        "T1": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T2": {
+          "harm_pct": -3.1208281662733364,
+          "ci95": [
+            -36.905580263095736,
+            4.473001066096712
+          ],
+          "t_without_ns": 4811966.7,
+          "harmful": false
+        },
+        "T3": {
+          "harm_pct": -65.4345324684239,
+          "ci95": [
+            -97.57904498564325,
+            -58.16270723534611
+          ],
+          "t_without_ns": 7719734.949999999,
+          "harmful": false
+        },
+        "T4": {
+          "harm_pct": 47.70127468040626,
+          "ci95": [
+            43.734783865131334,
+            50.685674176188
+          ],
+          "t_without_ns": 2440435.45,
+          "harmful": true
+        },
+        "T5": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        }
+      },
+      "top3_suspects": [
+        "T4",
+        "T2",
+        "T3"
+      ],
+      "interactions": [
+        {
+          "pair": [
+            "T2",
+            "T3"
+          ],
+          "I_pct": 7.459353055087481,
+          "ci95": [
+            -43.806332915833075,
+            54.47563128557148
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": -65.98406019260021,
+          "gain_ci95": [
+            -100.96117312569885,
+            -7.772004163607672
+          ]
+        },
+        {
+          "pair": [
+            "T2",
+            "T4"
+          ],
+          "I_pct": -4.948433598983273,
+          "ci95": [
+            -52.88580138857403,
+            41.32219110163176
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": 54.59083925257555,
+          "gain_ci95": [
+            40.47341136161548,
+            72.67251145820033
+          ]
+        },
+        {
+          "pair": [
+            "T3",
+            "T4"
+          ],
+          "I_pct": 44.6944364911656,
+          "ci95": [
+            27.352819227323614,
+            69.87179840574873
+          ],
+          "interacts": true,
+          "gain_if_both_off_pct": -54.585479979209886,
+          "gain_ci95": [
+            -73.11827478260491,
+            0.004998954023209912
+          ]
+        }
+      ],
+      "builds_for_region": 9,
+      "rollback": [
+        "T2",
+        "T4"
+      ],
+      "expected_gain_pct": 54.59083925257555,
+      "rules": [
+        "T2@2mm.c:89:3:loop",
+        "T4@2mm.c:89:3:loop"
+      ],
+      "status": "NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION"
+    },
+    "2mm.c:96:3:loop": {
+      "func": "kernel_2mm",
+      "origin_func": "kernel_2mm",
+      "nest_transforms": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "time_all_on_ns": 7604220.15,
+      "time_reference_ns": 7819429.7,
+      "leave_one_out": {
+        "T1": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        },
+        "T2": {
+          "harm_pct": 32.473733023102966,
+          "ci95": [
+            3.2705397521234914,
+            37.28653974820658
+          ],
+          "t_without_ns": 5134846.0,
+          "harmful": true
+        },
+        "T3": {
+          "harm_pct": -1.9702980324681798,
+          "ci95": [
+            -15.729822818982175,
+            3.9192349676995133
+          ],
+          "t_without_ns": 7754045.949999999,
+          "harmful": false
+        },
+        "T4": {
+          "harm_pct": 68.04677531594085,
+          "ci95": [
+            64.34672857281755,
+            70.01873147568065
+          ],
+          "t_without_ns": 2429793.55,
+          "harmful": true
+        },
+        "T5": {
+          "harm_pct": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "harmful": false,
+          "note": "identical code without it -> pooled (cannot affect this region)"
+        }
+      },
+      "top3_suspects": [
+        "T4",
+        "T2",
+        "T3"
+      ],
+      "interactions": [
+        {
+          "pair": [
+            "T2",
+            "T3"
+          ],
+          "I_pct": 39.68356170074473,
+          "ci95": [
+            -14.97446904680388,
+            72.21194357962631
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": -8.976235526302814,
+          "gain_ci95": [
+            -37.98644423136296,
+            16.752657114174756
+          ]
+        },
+        {
+          "pair": [
+            "T2",
+            "T4"
+          ],
+          "I_pct": 34.250774092610435,
+          "ci95": [
+            -12.496843934984485,
+            57.836543293101116
+          ],
+          "interacts": false,
+          "gain_if_both_off_pct": 67.92844779694266,
+          "gain_ci95": [
+            54.83692947979918,
+            77.74825507421716
+          ]
+        },
+        {
+          "pair": [
+            "T3",
+            "T4"
+          ],
+          "I_pct": 63.552522280036825,
+          "ci95": [
+            37.241482610514446,
+            74.39860730703988
+          ],
+          "interacts": true,
+          "gain_if_both_off_pct": 1.1323158500987722,
+          "gain_ci95": [
+            -8.78919699696235,
+            19.669899659625685
+          ]
+        }
+      ],
+      "builds_for_region": 9,
+      "rollback": [
+        "T4"
+      ],
+      "expected_gain_pct": 68.04677531594085,
+      "rules": [
+        "T4@2mm.c:96:3:loop"
+      ],
+      "status": "NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION"
+    }
+  },
+  "builds": {
+    "all": "out2-unroll8/2mm/off_nothing/prog",
+    "T1": "out2-unroll8/2mm/off_T1/prog",
+    "T2": "out2-unroll8/2mm/off_T2/prog",
+    "T3": "out2-unroll8/2mm/off_T3/prog",
+    "T4": "out2-unroll8/2mm/off_T4/prog",
+    "T5": "out2-unroll8/2mm/off_T5/prog",
+    "reference": "out2-unroll8/2mm/reference/prog",
+    "T2+T3": "out2-unroll8/2mm/off_T2-T3/prog",
+    "T2+T4": "out2-unroll8/2mm/off_T2-T4/prog",
+    "T3+T4": "out2-unroll8/2mm/off_T3-T4/prog"
+  },
+  "offline_autotune": {
+    "best_global_config_disables": [
+      "T2",
+      "T4"
+    ],
+    "searched": [
+      "T1",
+      "T2",
+      "T2+T3",
+      "T2+T4",
+      "T3",
+      "T3+T4",
+      "T4",
+      "T5",
+      "all",
+      "reference"
+    ]
+  }
+}

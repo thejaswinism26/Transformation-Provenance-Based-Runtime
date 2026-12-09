@@ -1,0 +1,18 @@
+{
+  "name": "TPRR (Ubuntu 24.04 + LLVM 18)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/TPRR,type=bind",
+  "workspaceFolder": "/workspaces/TPRR",
+  "postCreateCommand": "cmake -S plugin -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++-18 && cmake --build build",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-vscode.cpptools"
+      ]
+    }
+  },
+  "remoteUser": "root"
+}

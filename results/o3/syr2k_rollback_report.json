@@ -1,0 +1,119 @@
+{
+  "benchmark": "syr2k",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "rules": [],
+  "autotune_disables": [
+    "T1",
+    "T4"
+  ],
+  "median_ns": {
+    "no rollback (all on)": {
+      "syr2k.c:88:3:loop": 5500251.95
+    },
+    "whole-version rollback": {
+      "syr2k.c:88:3:loop": 7163363.25
+    },
+    "offline autotuning (1 global cfg)": {
+      "syr2k.c:88:3:loop": 5359629.1
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "syr2k.c:88:3:loop": 5500251.95
+    }
+  },
+  "total_ns": {
+    "no rollback (all on)": 5500251.95,
+    "whole-version rollback": 7163363.25,
+    "offline autotuning (1 global cfg)": 5359629.1,
+    "SELECTIVE rollback (TPRR)": 5500251.95
+  },
+  "speedup_vs_whole_version_rollback": {
+    "no rollback (all on)": 1.3023700214314728,
+    "whole-version rollback": 1.0,
+    "offline autotuning (1 global cfg)": 1.3365408531720975,
+    "SELECTIVE rollback (TPRR)": 1.3023700214314728
+  },
+  "selective_vs_best_baseline": {
+    "baseline": "offline autotuning (1 global cfg)",
+    "speedup": 0.9744333802745162,
+    "ci95": [
+      0.9141409624115227,
+      1.0552319914121542
+    ]
+  },
+  "region_gain_vs_no_rollback": {
+    "syr2k.c:88:3:loop": 1.0
+  },
+  "minimal_change": {
+    "changes": 0,
+    "loops": 0,
+    "candidates": 0,
+    "recovered_fraction": 1.0,
+    "skipped": []
+  },
+  "realized_gain": {},
+  "correctness": {
+    "no rollback (all on)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "whole-version rollback": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "offline autotuning (1 global cfg)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    }
+  },
+  "provenance_check": {
+    "syr2k.c:88:3:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    }
+  },
+  "binaries": {
+    "no rollback (all on)": "out2/syr2k/off_nothing/prog",
+    "whole-version rollback": "out2/syr2k/reference/prog",
+    "offline autotuning (1 global cfg)": "out2/syr2k/off_T1-T4/prog",
+    "SELECTIVE rollback (TPRR)": "out2/syr2k/off_nothing/prog"
+  }
+}

@@ -1,0 +1,366 @@
+== Stage 1: provenance compiler + provenance map (gemm) ==
+Provenance map for gemm [off_nothing]  (out2-unroll8/gemm/off_nothing/prog, also in section .tprr)
+  @init_array              in init_array                0x1390-0x64e83       
+      T4(loop-unroll)
+  @kernel_gemm             in kernel_gemm               0x64e90-0x88c85      
+      T3(loop-vectorize) -> T2(licm)
+  gemm.c:89:3:loop         in kernel_gemm               0x64eb0-0x88c64       [probed]
+      T2(licm) -> T3(loop-vectorize,vf=4) -> T4(loop-unroll)
+  gemm.c:90:5:loop         in kernel_gemm               0x67eba-0x6a56a      
+      T2(licm) -> T4(loop-unroll,factor=8) -> T3(loop-vectorize,vf=4,interleave=1) -> T5(slp-vectorize,vf=4)
+  gemm.c:92:5:loop         in kernel_gemm               0x6a56a-0x88c33      
+      T2(licm) -> T4(loop-unroll,factor=120) -> T3(loop-vectorize,vf=4)
+  gemm.c:93:8:loop         in kernel_gemm               0x6a56a-0x886ca      
+      T2(licm) -> T4(loop-unroll,factor=8) -> T3(loop-vectorize,vf=4,interleave=1)
+
+binary: out2-unroll8/gemm/off_nothing/prog
+map   : out2-unroll8/gemm/off_nothing/tprr_map.json
+
+== Stage 2: runtime monitor (gemm) ==
+== Runtime monitor: gemm ==
+Noise protocol: pinned_core=1; pin_tool=taskset; cpu_frequency=not exposed by this machine (VM/WSL): cannot fix, relying on medians; warmup_rounds_discarded=3; measured_rounds=10; statistic=median; env_size_variation=random TPRR_PAD of 0-4095 bytes per run; order=shuffled round-robin over variants
+   2 variants x (3 warm-up + 10 measured) runs done        
+
+region                      all-on us  reference us   cv%  status   (time in region per run)
+gemm.c:89:3:loop              8,131.5       5,596.2  17.3  REGRESSING -> queued for attribution
+
+Counters (software fallback: no hardware PMU (No such file or directory)):
+   gemm.c:89:3:loop         task_clock_ns=9,952,578, page_faults=2, context_switches=0
+Sampling: 156 samples
+   gemm.c:93:8:loop              85.9%
+   @kernel_gemm                   5.8%
+   @init_array                    3.2%
+   gemm.c:44:5:loop               1.9%
+   gemm.c:41:5:loop               1.9%
+   gemm.c:38:5:loop               0.6%
+
+Queued for attribution: ['gemm.c:89:3:loop']
+Wrote out2-unroll8/gemm/monitor.json
+
+== Stage 3: attribution engine: mix ==
+Phase 1: building all-on, 5 leave-one-out variants and the reference ...
+Measuring 7 variants ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: building 6 pair variants: \{T1,T2}, \{T1,T3}, \{T1,T4}, \{T2,T3}, \{T2,T4}, \{T3,T4}
+Measuring 11 variants (all-on and singles re-measured with the pairs) ...
+   11 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION mix.c:16:5:loop   (in main, from region_axpy)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 7,343.9 us | reference (tracked passes off) 6,646.1 us | 0.90x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             -2.6%  95% CI [-7.2, +1.4]
+   T2 licm               -0.9%  95% CI [-10.0, +3.5]
+   T3 loop-vectorize    +75.5%  95% CI [+74.4, +76.2]  <- HARMFUL
+   T4 loop-unroll       +78.6%  95% CI [+77.4, +79.7]  <- HARMFUL
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T4, T3, T2
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T2 x T3    +0.8%  CI [-25.0, +13.7]  independent   (both off: +74.6%)
+   T2 x T4    -0.4%  CI [-2.3, +14.8]  independent   (both off: +78.3%)
+   T3 x T4  +143.0%  CI [+116.5, +145.6]  INTERACT   (both off: +10.4%)
+STATUS  : REGRESSING
+DECISION: roll back ['T4']   expected gain +78.6%   rules: T4@mix.c:16:5:loop
+Builds used for this region: 9 (vs 32 for 2^5)
+
+==========================================================================
+REGION mix.c:21:5:loop   (in main, from region_guard)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 48,108.0 us | reference (tracked passes off) 10,196.7 us | 0.21x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             -2.9%  95% CI [-8.9, +1.1]
+   T2 licm               -1.4%  95% CI [-7.1, +2.3]
+   T3 loop-vectorize    +84.7%  95% CI [+84.1, +85.2]  <- HARMFUL
+   T4 loop-unroll       -21.5%  95% CI [-28.0, -16.0]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T3, T2, T1
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +0.9%  CI [-3.0, +7.7]  independent   (both off: +1.1%)
+   T1 x T3    +1.8%  CI [-1.6, +8.4]  independent   (both off: +84.8%)
+   T2 x T3    +0.0%  CI [-3.9, +3.3]  independent   (both off: +85.0%)
+STATUS  : REGRESSING
+DECISION: roll back ['T3']   expected gain +84.7%   rules: T3@mix.c:21:5:loop
+Builds used for this region: 9 (vs 32 for 2^5)
+
+==========================================================================
+REGION mix.c:33:5:loop   (in main, from region_stencil)
+==========================================================================
+Provenance (whole nest): T1 T2 T4 T5   [never touched: T3]
+Monitor : all-on 4,839.6 us | reference (tracked passes off) 10,331.6 us | 2.13x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +6.3%  95% CI [-14.9, +9.8]
+   T2 licm               +1.1%  95% CI [-1.9, +3.5]
+   T3 loop-vectorize     +0.0%  identical code without it -> pooled (cannot affect this region)
+   T4 loop-unroll       +41.6%  95% CI [+39.9, +43.6]  <- HARMFUL
+   T5 slp-vectorize    -104.0%  95% CI [-139.4, -99.0]
+Top-3 suspects: T4, T1, T2
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T1 x T2    +3.4%  CI [-9.6, +11.6]  independent   (both off: +10.0%)
+   T1 x T4   +10.4%  CI [+4.5, +17.9]  INTERACT   (both off: +44.1%)
+   T2 x T4    +0.6%  CI [-14.0, +7.9]  independent   (both off: +43.1%)
+STATUS  : NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION
+DECISION: roll back ['T1', 'T4']   expected gain +44.1%   rules: T1@mix.c:33:5:loop; T4@mix.c:33:5:loop
+Builds used for this region: 9 (vs 32 for 2^5)
+
+Offline autotuning baseline (best ONE global config among the 13 measured): disable ['T1', 'T3']
+Wrote out2-unroll8/mix/attribution.json
+
+== Stage 4: selective rollback vs baselines: mix ==
+Selective rollback decisions (from attribution):
+   mix.c:16:5:loop        roll back T4           REGRESSING
+   mix.c:21:5:loop        roll back T3           REGRESSING
+   mix.c:33:5:loop        roll back T1,T4        NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION
+Rules passed to the plugin: T4@mix.c:16:5:loop; T3@mix.c:21:5:loop; T1@mix.c:33:5:loop; T4@mix.c:33:5:loop
+
+Provenance after selective rollback (whole loop nest):
+   mix.c:16:5:loop        before T1 T2 T3 T4  after T1 T3 T4     T4 no longer acts on the nest; other passes still enabled; T4 stamp only via cloning by an enclosing loop; knock-on: T2 no longer applies
+   mix.c:21:5:loop        before T1 T2 T3 T4  after T1 T4        T3 no longer acts on the nest; other passes still enabled; knock-on: T2 no longer applies
+   mix.c:33:5:loop        before T1 T2 T4 T5  after T2 T3        T1+T4 no longer acts on the nest; other passes still enabled; knock-on: T5 no longer applies T3 now applies
+Rule application reported by the plugin:
+   T4@mix.c:16:5:loop           llvm.loop.unroll.disable on the loop nest  {'loops': 1}
+   T3@mix.c:21:5:loop           llvm.loop.vectorize.enable=false on the loop nest  {'loops': 1}
+   T1@mix.c:33:5:loop           noinline on the call sites  {'call_sites': 1}
+   T4@mix.c:33:5:loop           llvm.loop.unroll.disable on the loop nest  {'loops': 1}
+
+Measuring 4 strategies ...
+   4 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  mix.c:16:5      mix.c:21:5      mix.c:33:5       total  speedup
+---------------------------------------------------------------------------------------------------------
+no rollback (all on)                         7,450.5        49,042.8         4,974.5    61,467.8    0.44x
+whole-version rollback                       6,710.4         9,975.6        10,521.6    27,207.6    1.00x
+offline autotuning (1 global cfg)            1,778.8         7,370.5         4,356.7    13,506.0    2.01x
+SELECTIVE rollback (TPRR)                    2,159.9         7,521.6         3,431.2    13,112.8    2.07x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 1.03x  (95% CI 1.00-1.09)
+Wrote out2-unroll8/mix/rollback_report.json
+
+== Stage 3: attribution engine: regions ==
+Phase 1: building all-on, 5 leave-one-out variants and the reference ...
+Measuring 7 variants ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: building 3 pair variants: \{T2,T3}, \{T2,T4}, \{T3,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION guarded.c:5:5:loop   (in guarded, from guarded)
+==========================================================================
+Provenance (whole nest): T3 T4   [never touched: T1 T2 T5]
+Monitor : all-on 29,378.5 us | reference (tracked passes off) 11,681.0 us | 0.40x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.0%  identical code without it -> pooled (cannot affect this region)
+   T2 licm               +0.0%  identical code without it -> pooled (cannot affect this region)
+   T3 loop-vectorize    +72.8%  95% CI [+65.5, +73.4]  <- HARMFUL
+   T4 loop-unroll        -1.6%  95% CI [-6.6, +0.8]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T3, T4
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T3 x T4    +7.6%  CI [+3.0, +11.0]  INTERACT   (both off: +65.5%)
+STATUS  : REGRESSING
+DECISION: roll back ['T3']   expected gain +72.8%   rules: T3@guarded.c:5:5:loop
+Builds used for this region: 7 (vs 32 for 2^5)
+
+==========================================================================
+REGION kernel.c:6:5:loop   (in kernel, from kernel)
+==========================================================================
+Provenance (whole nest): T1 T2 T3 T4   [never touched: T5]
+Monitor : all-on 2,224.2 us | reference (tracked passes off) 16,230.9 us | 7.30x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline           -608.1%  95% CI [-713.9, -481.8]
+   T2 licm               +8.0%  95% CI [-3.8, +24.1]
+   T3 loop-vectorize   -211.1%  95% CI [-379.1, -157.0]
+   T4 loop-unroll        -3.0%  95% CI [-7.7, +15.9]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T2, T4, T3
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T2 x T3   +30.3%  CI [+7.9, +101.2]  INTERACT   (both off: -249.0%)
+   T2 x T4    -1.3%  CI [-22.3, +20.6]  independent   (both off: -7.0%)
+   T3 x T4   +92.8%  CI [+64.8, +113.9]  INTERACT   (both off: -323.0%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5)
+
+==========================================================================
+REGION stencil.c:3:5:loop   (in stencil, from stencil)
+==========================================================================
+Provenance (whole nest): T2 T3 T4   [never touched: T1 T5]
+Monitor : all-on 3,298.0 us | reference (tracked passes off) 11,251.6 us | 3.41x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.0%  identical code without it -> pooled (cannot affect this region)
+   T2 licm               +0.9%  95% CI [-3.0, +6.6]
+   T3 loop-vectorize   -234.1%  95% CI [-279.0, -199.8]
+   T4 loop-unroll        +0.4%  95% CI [-2.3, +6.4]
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T2, T4, T3
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T2 x T3    -0.4%  CI [-20.4, +17.1]  independent   (both off: -211.0%)
+   T2 x T4    -7.7%  CI [-27.5, +0.2]  independent   (both off: +2.4%)
+   T3 x T4   +19.0%  CI [+7.4, +60.5]  INTERACT   (both off: -230.5%)
+STATUS  : OK
+DECISION: roll back nothing   (no transformation is significantly harmful)
+Builds used for this region: 9 (vs 32 for 2^5)
+
+Offline autotuning baseline (best ONE global config among the 10 measured): disable ['T3']
+Wrote out2-unroll8/regions/attribution.json
+
+== Stage 4: selective rollback vs baselines: regions ==
+Selective rollback decisions (from attribution):
+   guarded.c:5:5:loop     roll back T3           REGRESSING
+   kernel.c:6:5:loop      roll back nothing      OK
+   stencil.c:3:5:loop     roll back nothing      OK
+Rules passed to the plugin: T3@guarded.c:5:5:loop
+
+Provenance after selective rollback (whole loop nest):
+   guarded.c:5:5:loop     before T3 T4        after T4           T3 no longer acts on the nest; other passes still enabled
+   kernel.c:6:5:loop      before T1 T2 T3 T4  after T1 T2 T3 T4  nothing rolled back
+   stencil.c:3:5:loop     before T2 T3 T4     after T2 T3 T4     nothing rolled back
+Rule application reported by the plugin:
+   T3@guarded.c:5:5:loop        llvm.loop.vectorize.enable=false on the loop nest  {'loops': 1}
+
+Measuring 4 strategies ...
+   4 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  guarded.c:5:5       kernel.c:6:5      stencil.c:3:5       total  speedup
+------------------------------------------------------------------------------------------------------------------
+no rollback (all on)                           28,879.1            2,124.0            3,162.7    34,165.8    1.06x
+whole-version rollback                          9,973.4           15,708.6           10,487.2    36,169.2    1.00x
+offline autotuning (1 global cfg)               7,771.0            6,721.1            9,839.7    24,331.8    1.49x
+SELECTIVE rollback (TPRR)                       7,749.5            2,144.9            3,223.0    13,117.5    2.76x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 1.85x  (95% CI 1.72-2.39)
+Wrote out2-unroll8/regions/rollback_report.json
+
+== Stage 3: attribution engine: gemm ==
+Phase 1: building all-on, 5 leave-one-out variants and the reference ...
+Measuring 7 variants ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: building 3 pair variants: \{T3,T4}, \{T3,T5}, \{T4,T5}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION gemm.c:89:3:loop   (in kernel_gemm, from kernel_gemm)
+==========================================================================
+Provenance (whole nest): T2 T3 T4 T5   [never touched: T1]
+Monitor : all-on 8,280.2 us | reference (tracked passes off) 5,633.7 us | 0.68x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.0%  identical code without it -> pooled (cannot affect this region)
+   T2 licm               -0.9%  95% CI [-4.3, +4.2]
+   T3 loop-vectorize    +33.1%  95% CI [+30.2, +35.4]  <- HARMFUL
+   T4 loop-unroll       +79.8%  95% CI [+78.2, +83.9]  <- HARMFUL
+   T5 slp-vectorize      +1.2%  95% CI [-9.6, +5.2]
+Top-3 suspects: T4, T3, T5
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T3 x T4   +73.4%  CI [+63.5, +126.1]  INTERACT   (both off: +31.7%)
+   T3 x T5    -1.8%  CI [-17.6, +28.9]  independent   (both off: +31.6%)
+   T4 x T5    -6.5%  CI [-20.9, +25.1]  independent   (both off: +79.2%)
+STATUS  : REGRESSING
+DECISION: roll back ['T4']   expected gain +79.8%   rules: T4@gemm.c:89:3:loop
+Builds used for this region: 9 (vs 32 for 2^5)
+
+Offline autotuning baseline (best ONE global config among the 10 measured): disable ['T4']
+Wrote out2-unroll8/gemm/attribution.json
+
+== Stage 4: selective rollback vs baselines: gemm ==
+Selective rollback decisions (from attribution):
+   gemm.c:89:3:loop       roll back T4           REGRESSING
+Rules passed to the plugin: T4@gemm.c:89:3:loop
+
+Provenance after selective rollback (whole loop nest):
+   gemm.c:89:3:loop       before T2 T3 T4 T5  after T1 T2 T3 T4  T4 no longer acts on the nest; other passes still enabled; T4 stamp only via cloning by an enclosing loop; knock-on: T5 no longer applies T1 now applies
+Rule application reported by the plugin:
+   T4@gemm.c:89:3:loop          llvm.loop.unroll.disable on the loop nest  {'loops': 4}
+
+Measuring 4 strategies ...
+   4 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  gemm.c:89:3       total  speedup
+--------------------------------------------------------------------------
+no rollback (all on)                         11,237.5    11,237.5    0.72x
+whole-version rollback                        8,095.2     8,095.2    1.00x
+offline autotuning (1 global cfg)             2,049.7     2,049.7    3.95x
+SELECTIVE rollback (TPRR)                     2,054.2     2,054.2    3.94x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 1.00x  (95% CI 0.75-1.35)
+Wrote out2-unroll8/gemm/rollback_report.json
+
+== Stage 3: attribution engine: 2mm ==
+Phase 1: building all-on, 5 leave-one-out variants and the reference ...
+Measuring 7 variants ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+Phase 2: building 3 pair variants: \{T2,T3}, \{T2,T4}, \{T3,T4}
+Measuring 7 variants (all-on and singles re-measured with the pairs) ...
+   7 variants x (3 warm-up + 10 measured) runs done        
+==========================================================================
+REGION 2mm.c:89:3:loop   (in kernel_2mm, from kernel_2mm)
+==========================================================================
+Provenance (whole nest): T2 T3 T4   [never touched: T1 T5]
+Monitor : all-on 4,666.3 us | reference (tracked passes off) 7,922.8 us | 1.70x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.0%  identical code without it -> pooled (cannot affect this region)
+   T2 licm               -3.1%  95% CI [-36.9, +4.5]
+   T3 loop-vectorize    -65.4%  95% CI [-97.6, -58.2]
+   T4 loop-unroll       +47.7%  95% CI [+43.7, +50.7]  <- HARMFUL
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T4, T2, T3
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T2 x T3    +7.5%  CI [-43.8, +54.5]  independent   (both off: -66.0%)
+   T2 x T4    -4.9%  CI [-52.9, +41.3]  independent   (both off: +54.6%)
+   T3 x T4   +44.7%  CI [+27.4, +69.9]  INTERACT   (both off: -54.6%)
+STATUS  : NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION
+DECISION: roll back ['T2', 'T4']   expected gain +54.6%   rules: T2@2mm.c:89:3:loop; T4@2mm.c:89:3:loop
+Builds used for this region: 9 (vs 32 for 2^5)
+
+==========================================================================
+REGION 2mm.c:96:3:loop   (in kernel_2mm, from kernel_2mm)
+==========================================================================
+Provenance (whole nest): T2 T3 T4   [never touched: T1 T5]
+Monitor : all-on 7,604.2 us | reference (tracked passes off) 7,819.4 us | 1.03x speedup   (time in region per run)
+harm(Ti) = t(all) - t(all\Ti), % of t(all)   (positive = Ti slows this region)
+   T1 inline             +0.0%  identical code without it -> pooled (cannot affect this region)
+   T2 licm              +32.5%  95% CI [+3.3, +37.3]  <- HARMFUL
+   T3 loop-vectorize     -2.0%  95% CI [-15.7, +3.9]
+   T4 loop-unroll       +68.0%  95% CI [+64.3, +70.0]  <- HARMFUL
+   T5 slp-vectorize      +0.0%  identical code without it -> pooled (cannot affect this region)
+Top-3 suspects: T4, T2, T3
+I(Ti,Tj) = t(all) - t(\Ti) - t(\Tj) + t(\Ti,Tj), % of t(all):
+   T2 x T3   +39.7%  CI [-15.0, +72.2]  independent   (both off: -9.0%)
+   T2 x T4   +34.3%  CI [-12.5, +57.8]  independent   (both off: +67.9%)
+   T3 x T4   +63.6%  CI [+37.2, +74.4]  INTERACT   (both off: +1.1%)
+STATUS  : NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION
+DECISION: roll back ['T4']   expected gain +68.0%   rules: T4@2mm.c:96:3:loop
+Builds used for this region: 9 (vs 32 for 2^5)
+
+Offline autotuning baseline (best ONE global config among the 10 measured): disable ['T2', 'T4']
+Wrote out2-unroll8/2mm/attribution.json
+
+== Stage 4: selective rollback vs baselines: 2mm ==
+Selective rollback decisions (from attribution):
+   2mm.c:89:3:loop        roll back T2,T4        NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION
+   2mm.c:96:3:loop        roll back T4           NET-POSITIVE BUT HAS A HARMFUL TRANSFORMATION
+Rules passed to the plugin: T2@2mm.c:89:3:loop; T4@2mm.c:89:3:loop; T4@2mm.c:96:3:loop
+
+Provenance after selective rollback (whole loop nest):
+   2mm.c:89:3:loop        before T2 T3 T4     after T1 T3 T4     T2+T4 no longer acts on the nest; other passes still enabled; T4 stamp only via cloning by an enclosing loop; knock-on: T1 now applies
+   2mm.c:96:3:loop        before T2 T3 T4     after T1 T2 T3 T4  T4 no longer acts on the nest; other passes still enabled; T4 stamp only via cloning by an enclosing loop; knock-on: T1 now applies
+Rule application reported by the plugin:
+   T2@2mm.c:89:3:loop           plugin skipped LICM on these loops  {'skipped_runs': 22}
+   T4@2mm.c:89:3:loop           llvm.loop.unroll.disable on the loop nest  {'loops': 3}
+   T4@2mm.c:96:3:loop           llvm.loop.unroll.disable on the loop nest  {'loops': 3}
+
+Measuring 4 strategies ...
+   4 variants x (3 warm-up + 10 measured) runs done        
+strategy                                  2mm.c:89:3      2mm.c:96:3       total  speedup
+-----------------------------------------------------------------------------------------
+no rollback (all on)                         4,844.6         7,803.2    12,647.8    1.24x
+whole-version rollback                       7,945.2         7,740.4    15,685.5    1.00x
+offline autotuning (1 global cfg)            2,610.0         3,058.7     5,668.7    2.77x
+SELECTIVE rollback (TPRR)                    4,248.9         3,809.1     8,058.0    1.95x
+(median us spent in each region per run; speedup relative to whole-version rollback = tracked passes off)
+
+Selective rollback vs best baseline (offline autotuning (1 global cfg)): 0.70x  (95% CI 0.49-1.14)
+Wrote out2-unroll8/2mm/rollback_report.json
+
+== Stage 3: attribution engine: syr2k ==
+Phase 1: building all-on, 5 leave-one-out variants and the reference ...

@@ -1,0 +1,118 @@
+{
+  "benchmark": "jacobi-2d",
+  "protocol": {
+    "pinned_core": 1,
+    "pin_tool": "taskset",
+    "cpu_frequency": "not exposed by this machine (VM/WSL): cannot fix, relying on medians",
+    "warmup_rounds_discarded": 3,
+    "measured_rounds": 10,
+    "statistic": "median",
+    "env_size_variation": "random TPRR_PAD of 0-4095 bytes per run",
+    "order": "shuffled round-robin over variants"
+  },
+  "rules": [],
+  "autotune_disables": [
+    "T2"
+  ],
+  "median_ns": {
+    "no rollback (all on)": {
+      "jacobi-2d.c:73:3:loop": 5075717.2
+    },
+    "whole-version rollback": {
+      "jacobi-2d.c:73:3:loop": 11949905.7
+    },
+    "offline autotuning (1 global cfg)": {
+      "jacobi-2d.c:73:3:loop": 5048392.5
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "jacobi-2d.c:73:3:loop": 5075717.2
+    }
+  },
+  "total_ns": {
+    "no rollback (all on)": 5075717.2,
+    "whole-version rollback": 11949905.7,
+    "offline autotuning (1 global cfg)": 5048392.5,
+    "SELECTIVE rollback (TPRR)": 5075717.2
+  },
+  "speedup_vs_whole_version_rollback": {
+    "no rollback (all on)": 2.3543285075062887,
+    "whole-version rollback": 1.0,
+    "offline autotuning (1 global cfg)": 2.367071439076894,
+    "SELECTIVE rollback (TPRR)": 2.3543285075062887
+  },
+  "selective_vs_best_baseline": {
+    "baseline": "offline autotuning (1 global cfg)",
+    "speedup": 0.9946165834455867,
+    "ci95": [
+      0.9236847455333251,
+      1.0509638820145357
+    ]
+  },
+  "region_gain_vs_no_rollback": {
+    "jacobi-2d.c:73:3:loop": 1.0
+  },
+  "minimal_change": {
+    "changes": 0,
+    "loops": 0,
+    "candidates": 0,
+    "recovered_fraction": 1.0,
+    "skipped": []
+  },
+  "realized_gain": {},
+  "correctness": {
+    "no rollback (all on)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "whole-version rollback": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "offline autotuning (1 global cfg)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    },
+    "SELECTIVE rollback (TPRR)": {
+      "ok": true,
+      "inputs": {
+        "reference input": "identical"
+      }
+    }
+  },
+  "provenance_check": {
+    "jacobi-2d.c:73:3:loop": {
+      "before": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "after": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "rolled_back": [],
+      "rollback_effective": {},
+      "other_passes_still_enabled": true,
+      "knock_on": {
+        "no_longer_applies": [],
+        "now_applies": []
+      },
+      "still_stamped_via_enclosing_loop": []
+    }
+  },
+  "binaries": {
+    "no rollback (all on)": "out2/jacobi-2d/off_nothing/prog",
+    "whole-version rollback": "out2/jacobi-2d/reference/prog",
+    "offline autotuning (1 global cfg)": "out2/jacobi-2d/off_T2/prog",
+    "SELECTIVE rollback (TPRR)": "out2/jacobi-2d/off_nothing/prog"
+  }
+}

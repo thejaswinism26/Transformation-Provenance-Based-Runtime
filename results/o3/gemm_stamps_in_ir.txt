@@ -1,0 +1,24 @@
+16:define dso_local noundef i32 @main(i32 noundef %0, ptr nocapture noundef readonly %1) local_unnamed_addr #0 !dbg !61 !tprr.prov !78 {
+101:  br i1 %41, label %middle.block, label %vector.body, !dbg !115, !llvm.loop !127, !tprr.prov !132
+107:  br i1 %exitcond61.not.i, label %vector.ph30, label %vector.ph, !dbg !110, !llvm.loop !137, !tprr.prov !139
+167:  br i1 %77, label %middle.block28, label %vector.body32, !dbg !144, !llvm.loop !152, !tprr.prov !154
+173:  br i1 %exitcond69.not.i, label %vector.ph41, label %vector.ph30, !dbg !158, !llvm.loop !159, !tprr.prov !161
+233:  br i1 %113, label %middle.block39, label %vector.body43, !dbg !166, !llvm.loop !175, !tprr.prov !177
+239:  br i1 %exitcond77.not.i, label %.preheader29.i.preheader, label %vector.ph41, !dbg !181, !llvm.loop !182, !tprr.prov !184
+627:  br label %vector.body61, !tprr.prov !233
+683:  br i1 %exitcond38.not.i.3, label %.loopexit, label %scalar.ph58, !dbg !213, !llvm.loop !237, !tprr.prov !233
+689:  br i1 %exitcond42.not.i, label %320, label %.preheader.i22, !dbg !211, !llvm.loop !240, !tprr.prov !242
+695:  br i1 %exitcond46.not.i, label %kernel_gemm.exit, label %.preheader29.i, !dbg !185, !llvm.loop !245, !tprr.prov !247
+748:  br i1 %exitcond.not.i26, label %342, label %330, !dbg !269, !llvm.loop !286, !tprr.prov !288
+754:  br i1 %exitcond19.not.i, label %print_array.exit, label %.preheader.i23, !dbg !267, !llvm.loop !292, !tprr.prov !288
+!79 = !{!"T1", !"inline", i32 52}
+!80 = !{!"T3", !"loop-vectorize", i32 101}
+!81 = !{!"T4", !"loop-unroll", i32 103}
+!82 = !{!"T2", !"licm", i32 113}
+!133 = !{!"T2", !"licm", i32 2}
+!134 = !{!"T3", !"loop-vectorize", i32 101, !"vf", i32 4}
+!155 = !{!"T2", !"licm", i32 6}
+!178 = !{!"T2", !"licm", i32 10}
+!234 = !{!"T2", !"licm", i32 29}
+!248 = !{!"T2", !"licm", i32 27}
+!289 = !{!"T2", !"licm", i32 44}
